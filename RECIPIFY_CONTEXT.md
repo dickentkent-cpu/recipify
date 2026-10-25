@@ -1,6 +1,6 @@
 # Recipify — Project Context
 
-Gabungan 4 file steering (`.kiro/steering/`): product, tech, structure, data.
+Dokumen ini berisi: product, tech stack, struktur project, dan dataset.
 
 
 ---
@@ -46,11 +46,6 @@ Mahasiswa / anak kos dan orang yang sering bingung mau masak apa dengan bahan se
 ## Future Work
 Pengenalan bahan via foto (CNN/YOLO), personalisasi / collaborative filtering (dataset Food.com), voice (STT/TTS), tombol pertanyaan cepat, filter diet/alergi.
 
-## Aturan untuk Agent
-- **Jawab dan tulis dokumentasi dalam Bahasa Indonesia** (istilah teknis boleh bahasa Inggris). Kode, nama variabel, dan fungsi dalam bahasa Inggris.
-- Utamakan solusi sederhana yang mudah dijelaskan saat presentasi; hindari over-engineering.
-- Jangan menambahkan test otomatis kecuali diminta.
-
 ---
 
 # Recipify — Tech Stack & Konvensi
@@ -75,7 +70,6 @@ python scripts/clean_data.py          # raw CSV -> data/processed/recipes_clean.
 python scripts/build_index.py         # fit TF-IDF -> models/tfidf.joblib
 streamlit run app.py                  # jalankan prototype
 ```
-Catatan sandbox: jangan menjalankan `streamlit run` dari tool bash (proses long-running) — minta user menjalankannya sendiri.
 
 ## Konvensi Kode
 - Kode, nama fungsi, variabel: **bahasa Inggris**, `snake_case`; docstring & komentar boleh Bahasa Indonesia.
