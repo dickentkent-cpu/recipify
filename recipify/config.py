@@ -43,5 +43,7 @@ GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
 OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "").strip()
 LLM_MODEL: str = os.getenv("LLM_MODEL", "").strip()
 DEFAULT_MODELS: dict[str, str] = {"gemini": "gemini-3.6-flash", "openai": "gpt-4o-mini"}
-LLM_TIMEOUT_SECONDS: int = 30
+# Model cadangan jika model utama sibuk (503) / kena limit (429), dicoba berurutan.
+GEMINI_FALLBACK_MODELS: list[str] = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]
+LLM_TIMEOUT_SECONDS: int = 20
 CHAT_HISTORY_LIMIT: int = 10  # jumlah pesan terakhir yang dikirim ke LLM

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 
 from recipify import config
 
@@ -71,7 +72,17 @@ def call_llm(messages: list[dict]) -> str:
         return UNAVAILABLE_MESSAGE.format(reason="Library LLM belum ter-install.")
     except Exception as error:  # timeout, kuota habis, jaringan, dll.
         logger.warning("LLM error: %s", error)
+        if _is_busy_error(error):
+            return UNAVAILABLE_MESSAGE.format(
+                reason="Server AI sedang sangat sibuk. Tunggu sebentar lalu coba tanya lagi."
+            )
         return UNAVAILABLE_MESSAGE.format(reason="Koneksi ke layanan AI gagal atau kuota habis.")
+
+
+def _is_busy_error(error: Exception) -> bool:
+    """True jika error sementara dari server: 503 (sibuk), 429 (limit), 500/504."""
+    code = getattr(error, "code", None) or getattr(error, "status_code", None)
+    return code in (429, 500, 503, 504) or "UNAVAILABLE" in str(error)
 
 
 class _MissingKeyError(Exception):
@@ -97,11 +108,27 @@ def _call_gemini(messages: list[dict], model: str) -> str:
         for m in messages
         if m["role"] != "system"
     ]
-    response = client.models.generate_content(
-        model=model,
-        contents=contents,
-        config=types.GenerateContentConfig(system_instruction=system, temperature=0.4),
-    )
+    generation_config = types.GenerateContentConfig(system_instruction=system, temperature=0.4)
+
+    # Model utama dicoba 2x; jika masih sibuk, pindah ke model cadangan.
+    candidates = [model, model] + [m for m in config.GEMINI_FALLBACK_MODELS if m != model]
+    last_error: Exception | None = None
+    for attempt, candidate in enumerate(candidates):
+        try:
+            response = client.models.generate_content(
+                model=candidate, contents=contents, config=generation_config
+            )
+            break
+        except Exception as error:
+            if not _is_busy_error(error):
+                raise
+            last_error = error
+            logger.warning("Model %s sibuk (%s), mencoba berikutnya...", candidate, error)
+            if attempt == 0:
+                time.sleep(1.5)
+    else:  # semua model sibuk
+        raise last_error if last_error else RuntimeError("LLM tidak tersedia")
+
     text = (response.text or "").strip()
     return text or "Maaf, aku belum bisa menjawab itu. Coba tanyakan dengan kalimat lain ya."
 
