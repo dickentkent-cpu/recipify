@@ -35,9 +35,19 @@ MAX_CHIPS = 5
 
 CSS = """
 <style>
-.block-container {padding-top: 2rem; max-width: 1200px;}
-.app-title {font-size: 2.6rem; font-weight: 800; color: #E8590C; margin-bottom: 0;}
-.app-tagline {font-size: 1.15rem; color: #5C5C5C; margin-top: 0;}
+.block-container {padding-top: 4.5rem; max-width: 1200px;}
+.hero {background: linear-gradient(135deg, #E8590C 0%, #F76707 45%, #FAB005 100%);
+       border-radius: 20px; padding: 34px 38px 28px 38px; color: white; margin-bottom: 26px;
+       box-shadow: 0 8px 24px rgba(232, 89, 12, 0.25);}
+.hero-title {font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin: 0;}
+.hero-tagline {font-size: 1.3rem; margin: 6px 0 18px 0; opacity: 0.95;}
+.hero-pill {display: inline-block; background: rgba(255, 255, 255, 0.2); border: 1px solid
+            rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 4px 14px; margin: 0 8px 8px 0;
+            font-size: 0.95rem; font-weight: 600;}
+.hero-steps {margin-top: 10px; font-size: 1rem; opacity: 0.95;}
+.hero-steps b {background: white; color: #E8590C; border-radius: 999px; padding: 0 8px; margin-right: 4px;}
+.brand-mini {font-size: 1.5rem; font-weight: 800; color: #E8590C; line-height: 1.3; margin-bottom: 4px;}
+.brand-mini span {font-size: 1rem; font-weight: 500; color: #5C5C5C; margin-left: 8px;}
 .chip {display: inline-block; padding: 3px 12px; margin: 3px 4px 3px 0; border-radius: 999px;
        font-size: 0.9rem; line-height: 1.5;}
 .chip-have {background: #EBFBEE; color: #2F9E44; border: 1px solid #B2F2BB;}
@@ -55,6 +65,12 @@ CSS = """
 .step-counter {font-size: 1.1rem; font-weight: 700; color: #E8590C;}
 .step-text {font-size: 1.45rem; line-height: 1.65; background: #FFF1E3; padding: 22px 26px;
             border-radius: 14px; border-left: 6px solid #E8590C; margin: 10px 0 16px 0;}
+.step-item {padding: 10px 14px; border-radius: 10px; margin-bottom: 6px; line-height: 1.55;
+            background: white; border: 1px solid #F1E3D3;}
+.step-item .num {display: inline-block; min-width: 28px; font-weight: 800; color: #E8590C;}
+.step-item.done {color: #868E96;}
+.step-item.done .num {color: #2F9E44;}
+.step-item.active {background: #FFF1E3; border: 2px solid #E8590C; font-weight: 600;}
 </style>
 """
 
@@ -139,10 +155,23 @@ def ask_quick(question: str) -> None:
 
 
 # ---------- Tahap 1 & 2: Cari + Hasil ----------
-def render_header() -> None:
-    st.markdown("<p class='app-title'>🍳 Recipify</p>", unsafe_allow_html=True)
+def render_header(n_recipes: int, compact: bool = False) -> None:
+    if compact:  # Cook Mode: header kecil agar fokus ke langkah memasak
+        st.markdown(
+            "<div class='brand-mini'>🍳 Recipify<span>Punya bahan apa? Kami carikan resepnya.</span></div>",
+            unsafe_allow_html=True,
+        )
+        return
+    total = f"{n_recipes:,}".replace(",", ".")  # format ribuan Indonesia: 14.684
     st.markdown(
-        "<p class='app-tagline'>Punya bahan apa? Kami carikan resepnya.</p>",
+        f"""<div class='hero'>
+<div class='hero-title'>🍳 Recipify</div>
+<div class='hero-tagline'>Punya bahan apa? Kami carikan resepnya.</div>
+<span class='hero-pill'>📚 {total} resep masakan Indonesia</span>
+<span class='hero-pill'>🥘 8 kategori</span>
+<span class='hero-pill'>🤖 Asisten masak AI</span>
+<div class='hero-steps'><b>1</b> Tulis bahan &nbsp;→&nbsp; <b>2</b> Pilih resep &nbsp;→&nbsp; <b>3</b> Masak bareng asisten</div>
+</div>""",
         unsafe_allow_html=True,
     )
 
@@ -218,13 +247,12 @@ def render_recipe_card(rank: int, recipe: dict) -> None:
         else:
             st.markdown("<div class='label'>🎉 Semua bahan utama sudah lengkap!</div>", unsafe_allow_html=True)
 
-        st.markdown(f"<div class='meta'>❤️ {recipe['loves']} suka di Cookpad</div>", unsafe_allow_html=True)
-        cook_col, link_col = st.columns(2)
-        cook_col.button(
+        st.markdown(f"<div class='meta'>❤️ {recipe['loves']} orang menyukai resep ini</div>",
+                    unsafe_allow_html=True)
+        st.button(
             "Mulai Masak 👨‍🍳", key=f"cook_{recipe['id']}", type="primary",
             on_click=start_cooking, args=(recipe,), width="stretch",
         )
-        link_col.link_button("Lihat di Cookpad", recipe["url"], width="stretch")
 
         with st.expander("Detail skor"):
             st.markdown(
@@ -293,6 +321,14 @@ def render_cook_mode() -> None:
         if recipe["missing"]:
             st.markdown(f"<div class='label'>✗ Bahan yang belum kamu punya:</div>"
                         f"{chips(recipe['missing'], 'miss', limit=None)}", unsafe_allow_html=True)
+
+        st.markdown("#### 📖 Semua langkah")
+        items = []
+        for index, text in enumerate(steps):
+            state = "active" if index == step else "done" if index < step else ""
+            mark = "✓" if index < step else f"{index + 1}."
+            items.append(f"<div class='step-item {state}'><span class='num'>{mark}</span>{escape(text)}</div>")
+        st.markdown("".join(items), unsafe_allow_html=True)
 
     with right:
         render_chat(recipe, step)
@@ -367,9 +403,10 @@ def main() -> None:
         st.stop()
 
     render_sidebar(len(recipes))
-    render_header()
+    cooking = st.session_state.stage == "cook" and st.session_state.recipe is not None
+    render_header(len(recipes), compact=cooking)
 
-    if st.session_state.stage == "cook" and st.session_state.recipe:
+    if cooking:
         render_cook_mode()
     else:
         render_search(recommender)
