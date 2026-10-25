@@ -31,6 +31,8 @@ Mahasiswa / anak kos dan orang yang sering bingung mau masak apa dengan bahan se
   - `Coverage = jumlah bahan utama resep yang dimiliki / total bahan utama resep`
   - `Final Score = 0.6 × Coverage + 0.4 × Cosine`
   - Tie-breaker: `Loves` (popularitas).
+  - Resep dengan < 3 bahan utama (mis. "telur rebus") tidak direkomendasikan, karena coverage-nya otomatis tinggi.
+  - Bahan dianggap dimiliki jika sama persis atau versi umumnya (input `cabai` mencakup `cabai rawit`).
   - **Pantry staples** dianggap selalu tersedia & tidak dihitung: garam, gula, air, minyak goreng, merica/lada, penyedap.
 - **LLM Grounding (simple RAG / context injection)**: system prompt berisi resep aktif, langkah saat ini, bahan user, + 10 pesan chat terakhir.
 - **Guardrails**: tolak pertanyaan di luar topik masak; utamakan keamanan pangan (kematangan daging/ayam, alergi).
@@ -57,7 +59,7 @@ Pengenalan bahan via foto (CNN/YOLO), personalisasi / collaborative filtering (d
 | Data | pandas |
 | ML / NLP | scikit-learn (`TfidfVectorizer`, `cosine_similarity`), RapidFuzz |
 | UI prototype | **Streamlit** (`st.chat_input`, `st.chat_message`, `st.session_state`) |
-| LLM | **Google Gemini** (free tier, default) — alternatif: OpenAI atau Ollama (lokal). Harus bisa diganti lewat config. |
+| LLM | **Google Gemini** (free tier, default model `gemini-3.6-flash`) — alternatif: OpenAI atau Ollama (lokal). Harus bisa diganti lewat config. |
 | Penyimpanan | CSV (`data/processed/recipes_clean.csv`), model disimpan dengan `joblib` |
 | Config / secret | `.env` + `python-dotenv` (`LLM_PROVIDER`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `LLM_MODEL`) |
 
@@ -67,7 +69,7 @@ Pengenalan bahan via foto (CNN/YOLO), personalisasi / collaborative filtering (d
 ```bash
 pip install -r requirements.txt
 python scripts/clean_data.py          # raw CSV -> data/processed/recipes_clean.csv
-python scripts/build_index.py         # fit TF-IDF -> models/tfidf.joblib
+python scripts/build_index.py         # fit TF-IDF -> models/tfidf_index.joblib
 streamlit run app.py                  # jalankan prototype
 ```
 
@@ -107,12 +109,13 @@ def call_llm(messages: list[dict]) -> str: ...
 # Recipify — Struktur Project
 
 ```
-recipify-project/               (root workspace)
+recipify/                       (root repo)
 ├── app.py                      # Streamlit UI: input bahan, hasil, Cook Mode, chat
 ├── recipify/                   # package logika AI (tanpa dependensi Streamlit)
 │   ├── __init__.py
 │   ├── config.py               # path, konstanta (ALPHA=0.6, BETA=0.4, TOP_K=10), load .env
 │   ├── preprocessing.py        # normalisasi bahan & input user
+│   ├── dataset.py              # load & cleaning dataset (dipakai scripts/clean_data.py)
 │   ├── lexicon.py              # UNITS, STOPWORDS, SYNONYMS, PANTRY_STAPLES
 │   ├── recommender.py          # TF-IDF + cosine + coverage scoring
 │   ├── substitutions.py        # knowledge base substitusi (rule-based)
