@@ -11,7 +11,7 @@ const TIMEOUT_MS = 50000;
 
 // GET /api/ask → cek konfigurasi tanpa membocorkan key: ada key?, model apa?, versi Node,
 // dan apakah Google menerima key + nama model ini.
-async function check(res, key) {
+async function check(res, key, test) {
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
   const out = { keySet: !!key, model, node: process.version, fetch: typeof fetch === 'function' };
   if (key && out.fetch) {
@@ -23,8 +23,52 @@ async function check(res, key) {
       out.gemini = 'Gagal menghubungi Gemini: ' + String((e.cause && e.cause.code) || e.message || e);
     }
   }
+  if (test && key && out.fetch) out.tesKecepatan = await speedTest(key, model);
   res.setHeader('Cache-Control', 'no-store');
   return res.status(200).json(out);
+}
+
+const errMsg = (d) => String((d && d.error && d.error.message) || '');
+const textOf = (d) => ((((d && d.candidates) || [])[0] || {}).content || {}).parts
+  ? d.candidates[0].content.parts.map((p) => p.text || '').join('').trim() : '';
+const withLowThinking = (b) => Object.assign({}, b, { generationConfig: Object.assign({}, b.generationConfig, { thinkingConfig: { thinkingLevel: 'low' } }) });
+const whyFailed = (e, ms) => (e && e.name === 'AbortError')
+  ? 'Gemini tidak menjawab dalam ' + ms / 1000 + ' detik'
+  : String((e && e.cause && e.cause.code) || (e && e.message) || e);
+
+// Satu panggilan generateContent dengan batas waktu. Mengembalikan status, isi, dan lamanya.
+async function generate(key, model, payload, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const t0 = Date.now();
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data, ms: Date.now() - t0 };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// GET /api/ask?test=1 → ukur lama Gemini menjawab pertanyaan kecil, dengan dan tanpa "berpikir".
+async function speedTest(key, model) {
+  const base = { contents: [{ role: 'user', parts: [{ text: 'Jawab satu kalimat: perlukah tempe digoreng sebelum ditumis?' }] }], generationConfig: { maxOutputTokens: 800 } };
+  const run = async (label, payload) => {
+    const t0 = Date.now();
+    try {
+      const r = await generate(key, model, payload, 25000);
+      const u = (r.data && r.data.usageMetadata) || {};
+      return { label, status: r.status, detik: +(r.ms / 1000).toFixed(1), tokenBerpikir: u.thoughtsTokenCount || 0, jawaban: r.ok ? textOf(r.data).slice(0, 120) : errMsg(r.data).slice(0, 200) };
+    } catch (e) {
+      return { label, gagal: whyFailed(e, 25000), detik: +((Date.now() - t0) / 1000).toFixed(1) };
+    }
+  };
+  return Promise.all([run('default', base), run('thinkingLevel low', withLowThinking(base))]);
 }
 
 const GUARDRAILS = `ATURAN:
@@ -67,7 +111,7 @@ ${GUARDRAILS}`;
 
 module.exports = async function handler(req, res) {
   const key = process.env.GEMINI_API_KEY;
-  if (req.method === 'GET') return check(res, key);
+  if (req.method === 'GET') return check(res, key, /[?&]test=/.test(req.url || ''));
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Pakai POST.' });
@@ -95,23 +139,19 @@ module.exports = async function handler(req, res) {
     .concat([{ role: 'user', parts: [{ text: question }] }]);
 
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const base = {
+    systemInstruction: { parts: [{ text: buildSystemPrompt(recipe) }] },
+    contents,
+    generationConfig: { temperature: 0.4, maxOutputTokens: 800 }
+  };
   try {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: buildSystemPrompt(recipe) }] },
-        contents,
-        generationConfig: { temperature: 0.4, maxOutputTokens: 600 }
-      }),
-      signal: ctrl.signal
-    });
-    const data = await r.json().catch(() => ({}));
+    // Jawaban kita pendek, jadi minta Gemini tidak "berpikir" lama. Kalau model ini tidak
+    // mengenal pengaturan itu (400), ulangi tanpa pengaturan tersebut.
+    let r = await generate(key, model, withLowThinking(base), TIMEOUT_MS);
+    if (r.status === 400 && /thinking/i.test(errMsg(r.data))) r = await generate(key, model, base, TIMEOUT_MS);
+    console.log('Gemini', r.status, r.ms + 'ms', JSON.stringify((r.data && r.data.usageMetadata) || {}));
     if (!r.ok) {
-      const detail = (data && data.error && data.error.message) || '';
+      const detail = errMsg(r.data);
       console.warn('Gemini error', r.status, detail);
       const quota = r.status === 429;
       return res.status(quota ? 429 : 502).json({
@@ -119,18 +159,12 @@ module.exports = async function handler(req, res) {
         detail: detail.slice(0, 300)
       });
     }
-    const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
-    const answer = parts.map((p) => p.text || '').join('').trim();
     return res.status(200).json({
-      answer: answer || 'Maaf, aku belum bisa menjawab itu. Coba tanyakan dengan kalimat lain ya.'
+      answer: textOf(r.data) || 'Maaf, aku belum bisa menjawab itu. Coba tanyakan dengan kalimat lain ya.'
     });
   } catch (e) {
-    const why = e && e.name === 'AbortError'
-      ? 'Gemini tidak menjawab dalam ' + TIMEOUT_MS / 1000 + ' detik'
-      : String((e && (e.cause && e.cause.code)) || (e && e.message) || e);
+    const why = whyFailed(e, TIMEOUT_MS);
     console.warn('Gemini request failed:', why);
     return res.status(504).json({ error: 'Koneksi ke layanan AI gagal (' + why + ').' });
-  } finally {
-    clearTimeout(timer);
   }
 };
