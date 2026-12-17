@@ -7,3 +7,6 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .DS_Store
+
+# data demo website (dibangun ulang dengan scripts/build_web_data.py)
+website/data/

@@ -1,0 +1,1101 @@
+{
+  "about": "Real outputs of the Recipify Python engine (14,684 recipes). Numbers are exact; do not change them.",
+  "engine": {
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 10,
+    "min_main_ingredients": 3,
+    "fuzzy_threshold": 85,
+    "title_char_weight": 0.7,
+    "title_word_weight": 0.3,
+    "title_min_score": 0.35,
+    "pantry_staples": ["air", "es batu", "garam", "gula", "lada", "merica", "minyak", "minyak goreng", "penyedap"]
+  },
+  "stats": {
+    "cleaning": {
+      "rows_initial": 15641, "duplicates_removed": 649, "notitle_removed": 46, "thin_removed": 262, "rows_final": 14684
+    },
+    "cleaning_rules": {"thin_means": "fewer than 3 valid ingredients or fewer than 2 steps"},
+    "unique_ingredients_after_normalization": 10256,
+    "tfidf_features": 10248,
+    "recipes_per_category_label": {
+      "tempe": 1953, "tahu": 1952, "udang": 1949, "sapi": 1920, "ikan": 1909, "telur": 1902,
+      "ayam": 1878, "kambing": 1857
+    },
+    "multi_category_recipes": 615,
+    "nutrition": {
+      "tkpi_foods_used": 175,
+      "mean_share_of_ingredients_found_in_tkpi": 0.916,
+      "mean_share_with_clear_quantity": 0.649,
+      "confidence_counts": {"tinggi": 10079, "sedang": 4303, "rendah": 302},
+      "kcal_per_serving_median": 241,
+      "kcal_per_serving_p5": 102,
+      "kcal_per_serving_p95": 544
+    }
+  },
+  "evaluation": {
+    "ingredient_search": {
+      "k": 10,
+      "alpha": 0.6,
+      "cases": [
+        {"input": "telur, nasi, kecap, bawang putih", "relevant_keywords": ["nasi goreng", "nasgor", "nas gor", "fried rice"], "hits_at_10": 7, "precision_at_10": 0.7, "recall_at_10": 0.036, "top1": "Nasi Goreng Kecap & daging goreng"},
+        {"input": "tempe, kecap, cabai", "relevant_keywords": ["orek tempe", "tempe kecap", "oseng tempe", "tumis tempe"], "hits_at_10": 8, "precision_at_10": 0.8, "recall_at_10": 0.014, "top1": "Tumis tempe pedas manis ala anak kost 😆"},
+        {"input": "udang, bawang putih, mentega", "relevant_keywords": ["udang mentega", "butter prawn", "garlic prawn", "udang bawang putih"], "hits_at_10": 7, "precision_at_10": 0.7, "recall_at_10": 0.086, "top1": "Butter Garlic Prawn (Udang saus mentega) Non MSG"},
+        {"input": "tahu, telur, daun bawang", "relevant_keywords": ["tahu telur"], "hits_at_10": 3, "precision_at_10": 0.3, "recall_at_10": 0.01, "top1": "Perkedel Tahu Praktis"},
+        {"input": "ayam, kecap, bawang putih, bawang merah", "relevant_keywords": ["ayam kecap", "semur ayam"], "hits_at_10": 5, "precision_at_10": 0.5, "recall_at_10": 0.031, "top1": "Ayam kecap"},
+        {"input": "daging sapi, kecap, bawang merah, pala", "relevant_keywords": ["semur"], "hits_at_10": 2, "precision_at_10": 0.2, "recall_at_10": 0.009, "top1": "Semur Daging Sapi a la Ibu"},
+        {"input": "ayam, santan, kunyit, serai", "relevant_keywords": ["opor", "kari", "kare", "gulai"], "hits_at_10": 3, "precision_at_10": 0.3, "recall_at_10": 0.006, "top1": "Ayam Goreng Rumahan + tips"},
+        {"input": "daging kambing, kecap, bawang merah, merica", "relevant_keywords": ["sate", "tongseng"], "hits_at_10": 5, "precision_at_10": 0.5, "recall_at_10": 0.006, "top1": "Sate kambing teflon"},
+        {"input": "ikan, kunyit, cabai, tomat, bawang merah", "relevant_keywords": ["kuning", "pesmol", "woku"], "hits_at_10": 0, "precision_at_10": 0.0, "recall_at_10": 0.0, "top1": "Ikan tahu cabe hijau"},
+        {"input": "tahu, tepung terigu, bawang putih", "relevant_keywords": ["tahu crispy", "tahu krispi", "tahu goreng tepung", "tahu tepung", "tahu walik"], "hits_at_10": 3, "precision_at_10": 0.3, "recall_at_10": 0.033, "top1": "Bola Bola Tahu"}
+      ],
+      "mean_precision_at_10": 0.43,
+      "mean_recall_at_10": 0.023,
+      "hit_rate_at_10": 0.9
+    },
+    "alpha_sweep_on_test_cases": [
+      {"alpha": 0.0, "mean_precision_at_10": 0.46, "hit_rate_at_10": 0.9},
+      {"alpha": 0.1, "mean_precision_at_10": 0.47, "hit_rate_at_10": 0.9},
+      {"alpha": 0.2, "mean_precision_at_10": 0.46, "hit_rate_at_10": 0.9},
+      {"alpha": 0.3, "mean_precision_at_10": 0.46, "hit_rate_at_10": 0.9},
+      {"alpha": 0.4, "mean_precision_at_10": 0.46, "hit_rate_at_10": 0.9},
+      {"alpha": 0.5, "mean_precision_at_10": 0.44, "hit_rate_at_10": 0.9},
+      {"alpha": 0.6, "mean_precision_at_10": 0.43, "hit_rate_at_10": 0.9},
+      {"alpha": 0.7, "mean_precision_at_10": 0.43, "hit_rate_at_10": 0.9},
+      {"alpha": 0.8, "mean_precision_at_10": 0.35, "hit_rate_at_10": 0.9},
+      {"alpha": 0.9, "mean_precision_at_10": 0.33, "hit_rate_at_10": 0.9},
+      {"alpha": 1.0, "mean_precision_at_10": 0.29, "hit_rate_at_10": 0.8}
+    ],
+    "name_search_vs_baseline": {
+      "normal": {
+        "recipify": {"n": 10, "precision_at_10": 1.0, "mrr": 1.0, "hit_rate_at_10": 1.0},
+        "baseline": {"n": 10, "precision_at_10": 1.0, "mrr": 1.0, "hit_rate_at_10": 1.0}
+      },
+      "slang": {
+        "recipify": {"n": 5, "precision_at_10": 1.0, "mrr": 1.0, "hit_rate_at_10": 1.0},
+        "baseline": {"n": 5, "precision_at_10": 1.0, "mrr": 1.0, "hit_rate_at_10": 1.0}
+      },
+      "typo": {
+        "recipify": {"n": 5, "precision_at_10": 1.0, "mrr": 1.0, "hit_rate_at_10": 1.0},
+        "baseline": {"n": 5, "precision_at_10": 0.2, "mrr": 0.2, "hit_rate_at_10": 0.2}
+      },
+      "all": {
+        "recipify": {"n": 20, "precision_at_10": 1.0, "mrr": 1.0, "hit_rate_at_10": 1.0},
+        "baseline": {"n": 20, "precision_at_10": 0.8, "mrr": 0.8, "hit_rate_at_10": 0.8}
+      }
+    }
+  },
+  "presets": {
+    "ingredients": [
+      {"label": "telur, nasi, kecap", "input": "telur, nasi, kecap, baput", "parsed": [{"input": "telur", "result": "telur", "method": "exact"}, {"input": "nasi", "result": "nasi", "method": "exact"}, {"input": "kecap", "result": "kecap manis", "method": "normalized"}, {"input": "baput", "result": "bawang putih", "method": "normalized"}], "expected_top5": [{"id": 5312, "score": 0.791, "coverage": 0.75, "cosine": 0.852, "owned": ["nasi", "telur", "kecap manis"], "missing": ["daging kambing"]}, {"id": 10680, "score": 0.732, "coverage": 0.667, "cosine": 0.83, "owned": ["telur", "nasi"], "missing": ["daun bawang"]}, {"id": 4659, "score": 0.664, "coverage": 0.6, "cosine": 0.761, "owned": ["nasi", "bawang putih", "kecap manis"], "missing": ["daging kambing", "bawang merah"]}, {"id": 10477, "score": 0.64, "coverage": 0.75, "cosine": 0.474, "owned": ["telur", "bawang putih", "kecap manis"], "missing": ["cabai merah"]}, {"id": 9736, "score": 0.619, "coverage": 0.6, "cosine": 0.648, "owned": ["bawang putih", "nasi", "telur"], "missing": ["keju", "bawang bombay"]}]},
+      {"label": "tempe, kecap, cabai", "input": "tempe, kecap, cabe", "parsed": [{"input": "tempe", "result": "tempe", "method": "exact"}, {"input": "kecap", "result": "kecap manis", "method": "normalized"}, {"input": "cabe", "result": "cabai", "method": "normalized"}], "expected_top5": [{"id": 12714, "score": 0.738, "coverage": 0.6, "cosine": 0.945, "owned": ["tempe", "cabai", "kecap manis"], "missing": ["bawang merah", "bawang putih"]}, {"id": 11808, "score": 0.738, "coverage": 0.6, "cosine": 0.945, "owned": ["tempe", "cabai", "kecap manis"], "missing": ["bawang merah", "bawang putih"]}, {"id": 12569, "score": 0.676, "coverage": 0.75, "cosine": 0.564, "owned": ["tempe", "cabai merah", "kecap manis"], "missing": ["bawang merah"]}, {"id": 12500, "score": 0.667, "coverage": 0.8, "cosine": 0.467, "owned": ["tempe", "cabai", "cabai aida", "kecap manis"], "missing": ["tahu"]}, {"id": 11526, "score": 0.646, "coverage": 0.5, "cosine": 0.864, "owned": ["tempe", "kecap manis", "cabai"], "missing": ["daun salam", "bawang merah", "bawang putih"]}]},
+      {"label": "udang, bawang putih, mentega", "input": "udang, bawang putih, mentega", "parsed": [{"input": "udang", "result": "udang", "method": "exact"}, {"input": "bawang putih", "result": "bawang putih", "method": "exact"}, {"input": "mentega", "result": "mentega", "method": "exact"}], "expected_top5": [{"id": 14595, "score": 1.0, "coverage": 1.0, "cosine": 1.0, "owned": ["udang", "bawang putih", "mentega"], "missing": []}, {"id": 13908, "score": 0.807, "coverage": 0.75, "cosine": 0.892, "owned": ["udang", "bawang putih", "mentega"], "missing": ["bawang bombay"]}, {"id": 13440, "score": 0.807, "coverage": 0.75, "cosine": 0.892, "owned": ["udang", "bawang putih", "mentega"], "missing": ["bawang bombay"]}, {"id": 13546, "score": 0.807, "coverage": 0.75, "cosine": 0.892, "owned": ["udang", "mentega", "bawang putih"], "missing": ["bawang bombay"]}, {"id": 14587, "score": 0.755, "coverage": 0.667, "cosine": 0.887, "owned": ["udang", "mentega"], "missing": ["jahe"]}]}
+    ],
+    "name": [
+      {"query": "nasgor", "normalized": "nasi goreng", "expected_top5": [{"id": 5614, "score": 1.0, "cosine": 1.0, "coverage": 1.0}, {"id": 6348, "score": 0.933, "cosine": 0.904, "coverage": 1.0}, {"id": 6988, "score": 0.933, "cosine": 0.904, "coverage": 1.0}, {"id": 8171, "score": 0.934, "cosine": 0.905, "coverage": 1.0}, {"id": 6457, "score": 0.933, "cosine": 0.904, "coverage": 1.0}], "plain_substring_search": {"total_matches": 16, "top3_titles": ["Nasgor Telur ala restoran.", "Nasgor Kambing sisa Gulai", "Nasgor Batori (Bayam,Telor,Teri)"]}},
+      {"query": "ayam geprek", "normalized": "ayam geprek", "expected_top5": [{"id": 1783, "score": 1.0, "cosine": 1.0, "coverage": 1.0}, {"id": 1363, "score": 1.0, "cosine": 1.0, "coverage": 1.0}, {"id": 766, "score": 1.0, "cosine": 1.0, "coverage": 1.0}, {"id": 1560, "score": 1.0, "cosine": 1.0, "coverage": 1.0}, {"id": 3, "score": 1.0, "cosine": 1.0, "coverage": 1.0}], "plain_substring_search": {"total_matches": 85, "top3_titles": ["Ayam geprek bensu kw endess", "Ayam Geprek Sambal Korek", "Ayam geprek super pedas ala bensu"]}},
+      {"query": "nasi gorng", "normalized": "nasi gorng", "expected_top5": [{"id": 5614, "score": 0.82, "cosine": 0.743, "coverage": 1.0}, {"id": 6348, "score": 0.77, "cosine": 0.672, "coverage": 1.0}, {"id": 6988, "score": 0.77, "cosine": 0.672, "coverage": 1.0}, {"id": 8171, "score": 0.771, "cosine": 0.673, "coverage": 1.0}, {"id": 6457, "score": 0.77, "cosine": 0.672, "coverage": 1.0}], "plain_substring_search": {"total_matches": 0, "top3_titles": []}}
+    ]
+  },
+  "alpha_playground": {
+    "query": "ayam, santan, kunyit, serai",
+    "user_main": ["ayam", "santan", "kunyit", "serai"],
+    "relevant_if_title_has": ["opor", "kari", "kare", "gulai"],
+    "default_alpha": 0.6,
+    "candidates": [
+      {"id": 65, "coverage": 0.5, "cosine": 0.092532697, "owned": ["ayam broiler", "kunyit"], "relevant": false},
+      {"id": 129, "coverage": 0.4, "cosine": 0.727292254, "owned": ["ayam", "santan", "serai", "kunyit"], "relevant": true},
+      {"id": 241, "coverage": 0.363636364, "cosine": 0.698466684, "owned": ["ayam", "santan", "serai", "kunyit"], "relevant": true},
+      {"id": 581, "coverage": 0.4, "cosine": 0.731860486, "owned": ["ayam", "kunyit", "serai", "santan"], "relevant": true},
+      {"id": 656, "coverage": 0.666666667, "cosine": 0.648982963, "owned": ["ayam", "kunyit"], "relevant": false},
+      {"id": 874, "coverage": 0.333333333, "cosine": 0.682976582, "owned": ["ayam", "santan", "serai", "kunyit"], "relevant": false},
+      {"id": 1054, "coverage": 0.428571429, "cosine": 0.621125787, "owned": ["ayam", "kunyit", "serai"], "relevant": false},
+      {"id": 1236, "coverage": 0.5, "cosine": 0.636225727, "owned": ["ayam", "serai", "kunyit"], "relevant": false},
+      {"id": 1675, "coverage": 0.666666667, "cosine": 0.648982963, "owned": ["ayam", "kunyit"], "relevant": false},
+      {"id": 4459, "coverage": 0.5, "cosine": 0.296412186, "owned": ["santan", "serai"], "relevant": false},
+      {"id": 10361, "coverage": 0.333333333, "cosine": 0.670883973, "owned": ["ayam", "kunyit", "serai", "santan"], "relevant": true}
+    ],
+    "expected_top5_by_alpha": {
+      "0.0": [581, 129, 241, 874, 10361],
+      "0.1": [581, 129, 241, 1675, 656],
+      "0.2": [581, 129, 1675, 656, 241],
+      "0.3": [1675, 656, 581, 129, 241],
+      "0.4": [1675, 656, 581, 129, 1236],
+      "0.5": [1675, 656, 1236, 581, 129],
+      "0.6": [1675, 656, 1236, 581, 129],
+      "0.7": [1675, 656, 1236, 581, 129],
+      "0.8": [1675, 656, 1236, 1054, 581],
+      "0.9": [1675, 656, 1236, 4459, 65],
+      "1.0": [1675, 656, 1236, 4459, 65]
+    }
+  },
+  "cook_mode_recipe_ids": [5312, 12714, 14595, 1783],
+  "cook_steps_demo": {
+    "1783": [
+      "Haluskan bawang putih, kunyit, dan sedikit garam. Lumuri ayam dengan bumbu ini, diamkan 15 menit, lalu balur dengan tepung serbaguna sampai rata.", "Panaskan minyak yang cukup banyak dengan api sedang. Goreng ayam sampai kuning keemasan dan matang sampai ke dalam, kira-kira 12-15 menit. Angkat dan tiriskan.", "Ulek kasar cabai rawit dengan sejumput garam dan sedikit minyak panas. Letakkan ayam di atas sambal, tekan dengan ulekan sampai sambal menempel, lalu sajikan dengan nasi hangat."
+    ],
+    "5312": [
+      "Potong kecil daging kambing, bumbui dengan lada dan garam, lalu goreng dalam minyak panas sampai kecokelatan dan matang. Angkat dan tiriskan.", "Lelehkan margarin di wajan. Masukkan telur, orak-arik sebentar, lalu masukkan nasi bersama garam dan lada putih. Aduk rata dengan api besar.", "Tuang kecap manis, aduk sampai warnanya rata dan nasi sedikit kering. Sajikan nasi goreng dengan daging goreng di atasnya."
+    ],
+    "12714": [
+      "Potong tempe bentuk dadu kecil, lalu goreng sebentar sampai kuning keemasan. Tiriskan.", "Iris tipis bawang merah, bawang putih, dan cabai.", "Tumis bawang merah dan bawang putih dengan sedikit minyak sampai harum.", "Masukkan irisan cabai, aduk sampai layu.", "Masukkan tempe, tambahkan kecap manis dan sedikit garam, lalu aduk rata.", "Masak sebentar sampai bumbu meresap, cicipi, lalu sajikan."
+    ],
+    "14595": [
+      "Bersihkan udang, buang kepala dan kotoran di punggungnya, lalu tiriskan.", "Cincang halus bawang putih.", "Lelehkan mentega di wajan dengan api sedang.", "Tumis bawang putih sampai harum, jangan sampai gosong.", "Masukkan udang dan sedikit garam. Masak 2-3 menit sampai udang berubah oranye dan melengkung.", "Angkat dan sajikan selagi hangat."
+    ]
+  },
+  "recipes": [
+    {
+      "id": 3,
+      "title": "Ayam Geprek",
+      "category": ["ayam"],
+      "loves": 10,
+      "main": [
+        "ayam", "tepung ayam serbaguna", "lalapan", "minyak panas", "sambal korek", "cabai rawit merah", "bawang putih"
+      ],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "sedang",
+        "found_in_tkpi": 0.89,
+        "clear_quantity": 0.22,
+        "total": {
+          "energi_kkal": 1096.2, "protein_g": 50.5, "lemak_g": 78.2, "karbohidrat_g": 49.3, "serat_g": 1.7, "kalsium_mg": 61.5,
+          "besi_mg": 5.3, "natrium_mg": 1578.3
+        }
+      }
+    },
+    {
+      "id": 65,
+      "title": "Ayam ukep bumbu sederhana",
+      "category": ["ayam"],
+      "loves": 0,
+      "main": ["ayam broiler", "bawang putih", "peres ketumbar", "kunyit"],
+      "n_steps": 6,
+      "nutrition": {
+        "servings": 7,
+        "confidence": "sedang",
+        "found_in_tkpi": 0.83,
+        "clear_quantity": 0.5,
+        "total": {
+          "energi_kkal": 3047.9, "protein_g": 181.7, "lemak_g": 250.1, "karbohidrat_g": 14.4, "serat_g": 0.0, "kalsium_mg": 162.8,
+          "besi_mg": 10.6, "natrium_mg": 2271.5
+        }
+      }
+    },
+    {
+      "id": 129,
+      "title": "Kare ayam 🐔",
+      "category": ["ayam"],
+      "loves": 6,
+      "main": [
+        "ayam", "santan", "daun jeruk", "serai", "bawang merah", "bawang putih", "kemiri", "ketumbar",
+        "kunyit", "jahe"
+      ],
+      "n_steps": 5,
+      "nutrition": {
+        "servings": 5,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 1.0,
+        "total": {
+          "energi_kkal": 2585.6, "protein_g": 122.8, "lemak_g": 207.2, "karbohidrat_g": 58.9, "serat_g": 7.4, "kalsium_mg": 299.8,
+          "besi_mg": 8.7, "natrium_mg": 1695.4
+        }
+      }
+    },
+    {
+      "id": 241,
+      "title": "Gulai Ayam",
+      "category": ["ayam"],
+      "loves": 6,
+      "main": [
+        "ayam", "santan", "daun jeruk", "serai", "lengkuas", "bawang merah", "bawang putih", "cabai merah",
+        "jahe", "kunyit", "ketumbar"
+      ],
+      "n_steps": 4,
+      "nutrition": {
+        "servings": 8,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.93,
+        "total": {
+          "energi_kkal": 6513.9, "protein_g": 366.9, "lemak_g": 542.6, "karbohidrat_g": 36.1, "serat_g": 5.5, "kalsium_mg": 412.2,
+          "besi_mg": 22.9, "natrium_mg": 3390.0
+        }
+      }
+    },
+    {
+      "id": 581,
+      "title": "Ayam Opor Bumbu Kuning",
+      "category": ["ayam"],
+      "loves": 11,
+      "main": [
+        "ayam", "bawang merah", "bawang putih", "jahe", "kunyit", "lengkuas", "serai", "kemiri",
+        "daun jeruk", "santan"
+      ],
+      "n_steps": 4,
+      "nutrition": {
+        "servings": 6,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.77,
+        "total": {
+          "energi_kkal": 3775.3, "protein_g": 167.8, "lemak_g": 308.9, "karbohidrat_g": 87.4, "serat_g": 12.1, "kalsium_mg": 422.1,
+          "besi_mg": 9.4, "natrium_mg": 2144.1
+        }
+      }
+    },
+    {
+      "id": 656,
+      "title": "Ayam goreng tanpa ungkep",
+      "category": ["ayam"],
+      "loves": 1,
+      "main": ["ayam", "bawang putih", "kunyit"],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 7,
+        "confidence": "sedang",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.25,
+        "total": {
+          "energi_kkal": 2994.7, "protein_g": 180.5, "lemak_g": 250.1, "karbohidrat_g": 2.8, "serat_g": 0.0, "kalsium_mg": 149.9,
+          "besi_mg": 10.2, "natrium_mg": 2257.6
+        }
+      }
+    },
+    {
+      "id": 766,
+      "title": "Ayam Geprek",
+      "category": ["ayam"],
+      "loves": 16,
+      "main": [
+        "ayam", "telur", "tepung terigu", "tepung maizena", "ketumbar", "bawang putih", "kunyit", "bumbu ayam",
+        "sambal bawang", "cabai", "minyak panas"
+      ],
+      "n_steps": 6,
+      "nutrition": {
+        "servings": 6,
+        "confidence": "sedang",
+        "found_in_tkpi": 0.92,
+        "clear_quantity": 0.46,
+        "total": {
+          "energi_kkal": 2106.1, "protein_g": 109.7, "lemak_g": 151.9, "karbohidrat_g": 69.9, "serat_g": 3.7, "kalsium_mg": 255.8,
+          "besi_mg": 11.3, "natrium_mg": 2046.0
+        }
+      }
+    },
+    {
+      "id": 874,
+      "title": "Rendang Ayam",
+      "category": ["ayam"],
+      "loves": 2,
+      "main": [
+        "ayam", "kecap manis", "santan", "serai", "jahe", "lengkuas", "kunyit", "bawang merah",
+        "bawang putih", "cabai rawit", "daun salam", "daun jeruk"
+      ],
+      "n_steps": 7,
+      "nutrition": {
+        "servings": 4,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.73,
+        "total": {
+          "energi_kkal": 1885.3, "protein_g": 96.6, "lemak_g": 147.1, "karbohidrat_g": 42.5, "serat_g": 8.1, "kalsium_mg": 179.5,
+          "besi_mg": 7.2, "natrium_mg": 2109.0
+        }
+      }
+    },
+    {
+      "id": 1054,
+      "title": "Ayam Goreng Kremes",
+      "category": ["ayam"],
+      "loves": 12,
+      "main": ["ayam", "bawang merah", "bawang putih", "lengkuas", "kunyit", "daun salam", "serai"],
+      "n_steps": 6,
+      "nutrition": {
+        "servings": 4,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.5,
+        "total": {
+          "energi_kkal": 1108.3, "protein_g": 49.6, "lemak_g": 85.3, "karbohidrat_g": 28.9, "serat_g": 3.2, "kalsium_mg": 237.7,
+          "besi_mg": 8.4, "natrium_mg": 1530.2
+        }
+      }
+    },
+    {
+      "id": 1236,
+      "title": "AYAM ungkep",
+      "category": ["ayam"],
+      "loves": 41,
+      "main": ["ayam", "serai", "bawang putih", "ketumbar", "kunyit", "jahe"],
+      "n_steps": 4,
+      "nutrition": {
+        "servings": 4,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 1.0,
+        "total": {
+          "energi_kkal": 1841.2, "protein_g": 109.5, "lemak_g": 151.0, "karbohidrat_g": 9.0, "serat_g": 1.7, "kalsium_mg": 132.4,
+          "besi_mg": 7.4, "natrium_mg": 2993.0
+        }
+      }
+    },
+    {
+      "id": 1363,
+      "title": "Ayam Geprek",
+      "category": ["ayam"],
+      "loves": 16,
+      "main": [
+        "ayam", "tepung terigu", "air es", "cabai rawit merah", "bawang putih", "bawang merah", "kacang tanah", "sdth gula",
+        "sdth merica", "sdth bawang putih", "sdth ketumbar", "sdth paprika", "sdth kunyit", "sdth cabai", "sdth kaldu"
+      ],
+      "n_steps": 9,
+      "nutrition": {
+        "servings": 5,
+        "confidence": "sedang",
+        "found_in_tkpi": 0.5,
+        "clear_quantity": 0.5,
+        "total": {
+          "energi_kkal": 2400.9, "protein_g": 121.0, "lemak_g": 176.8, "karbohidrat_g": 83.4, "serat_g": 5.4, "kalsium_mg": 145.8,
+          "besi_mg": 11.8, "natrium_mg": 5319.0
+        }
+      }
+    },
+    {
+      "id": 1560,
+      "title": "Ayam geprek",
+      "category": ["ayam"],
+      "loves": 11,
+      "main": [
+        "ayam", "tepung friedchicken", "bawang merah", "bawang putih", "cabai merah", "cabai rawit merah", "gula garam"
+      ],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 3,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.75,
+        "total": {
+          "energi_kkal": 1108.4, "protein_g": 50.8, "lemak_g": 78.2, "karbohidrat_g": 51.4, "serat_g": 2.4, "kalsium_mg": 73.2,
+          "besi_mg": 5.3, "natrium_mg": 288.9
+        }
+      }
+    },
+    {
+      "id": 1675,
+      "title": "Ayam Goreng Rumahan + tips",
+      "category": ["ayam"],
+      "loves": 2,
+      "main": ["ayam", "bawang putih", "kunyit"],
+      "n_steps": 5,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.83,
+        "total": {
+          "energi_kkal": 895.9, "protein_g": 45.6, "lemak_g": 77.7, "karbohidrat_g": 3.4, "serat_g": 0.0, "kalsium_mg": 52.5,
+          "besi_mg": 2.9, "natrium_mg": 2215.3
+        }
+      }
+    },
+    {
+      "id": 1783,
+      "title": "Ayam geprek",
+      "category": ["ayam"],
+      "loves": 36,
+      "main": ["ayam", "bawang putih", "kunyit", "cabai rawit merah", "tepung serbaguna"],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.83,
+        "total": {
+          "energi_kkal": 894.9, "protein_g": 44.3, "lemak_g": 51.2, "karbohidrat_g": 67.1, "serat_g": 1.8, "kalsium_mg": 62.1,
+          "besi_mg": 6.6, "natrium_mg": 1391.6
+        },
+        "items": [
+          {"raw": "2 potong ayam", "name": "ayam", "grams": 200.0, "kcal": 596, "tkpi": "Ayam, daging, segar"},
+          {"raw": "2 siung bawang putih", "name": "bawang putih", "grams": 10.0, "kcal": 11, "tkpi": "Bawang putih"},
+          {"raw": "1 ruas jari kunyit", "name": "kunyit", "grams": 10.0, "kcal": 7, "tkpi": "Kunyit, segar"},
+          {"raw": "6 cabe rawit merah", "name": "cabai rawit merah", "grams": 12.0, "kcal": 14, "tkpi": "Cabai rawit, segar"},
+          {"raw": "1 bks tepung serbaguna", "name": "tepung serbaguna", "grams": 80.0, "kcal": 266, "tkpi": "Tepung terigu"},
+          {"raw": "secukupnya garam", "name": "garam", "grams": 3.0, "kcal": 0, "tkpi": "Garam"}
+        ]
+      },
+      "ingredients_raw": [
+        "2 potong ayam", "2 siung bawang putih", "1 ruas jari kunyit", "6 cabe rawit merah", "1 bks tepung serbaguna", "secukupnya Garam"
+      ]
+    },
+    {
+      "id": 4459,
+      "title": "Gule Kambing instan",
+      "category": ["kambing"],
+      "loves": 3,
+      "main": ["daging kambing", "bumbu gule bamboe", "santan", "serai"],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 0.83,
+        "clear_quantity": 0.67,
+        "total": {
+          "energi_kkal": 479.2, "protein_g": 41.3, "lemak_g": 29.1, "karbohidrat_g": 10.8, "serat_g": 0.7, "kalsium_mg": 51.9,
+          "besi_mg": 2.7, "natrium_mg": 1409.8
+        }
+      }
+    },
+    {
+      "id": 4659,
+      "title": "Nas gor bing (nasi goreng kambing)",
+      "category": ["kambing"],
+      "loves": 1,
+      "main": ["nasi", "daging kambing", "bawang merah", "bawang putih", "kecap manis"],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "sedang",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.43,
+        "total": {
+          "energi_kkal": 725.4, "protein_g": 9.3, "lemak_g": 20.9, "karbohidrat_g": 119.3, "serat_g": 0.1, "kalsium_mg": 72.3,
+          "besi_mg": 0.2, "natrium_mg": 2382.3
+        }
+      }
+    },
+    {
+      "id": 5312,
+      "title": "Nasi Goreng Kecap & daging goreng",
+      "category": ["kambing"],
+      "loves": 11,
+      "main": ["daging kambing", "nasi", "telur", "kecap manis"],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 5,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.86,
+        "total": {
+          "energi_kkal": 1432.4, "protein_g": 59.8, "lemak_g": 43.2, "karbohidrat_g": 184.8, "serat_g": 0.0, "kalsium_mg": 215.6,
+          "besi_mg": 4.8, "natrium_mg": 6031.0
+        },
+        "items": [
+          {"raw": "250 gram daging kambing", "name": "daging kambing", "grams": 250.0, "kcal": 372, "tkpi": "Kambing, daging, segar"},
+          {"raw": "1 sdt lada", "name": "merica", "grams": 4.0, "kcal": 15, "tkpi": "Merica/rica jawa/leudue pedih/meriyos/marico/sahang/lada/pedes/sakang/sang/ngguru/sahang masi/marisa, bubuk"},
+          {"raw": "2.5 sdt garam", "name": "garam", "grams": 12.5, "kcal": 0, "tkpi": "Garam"},
+          {"raw": "minyak u", "name": "minyak", "grams": 15.0, "kcal": 133, "tkpi": "Minyak kelapa sawit"},
+          {"raw": "2 piring nasi putih hangat", "name": "nasi", "grams": 400.0, "kcal": 720, "tkpi": "Nasi"},
+          {"raw": "1 butir telur", "name": "telur", "grams": 55.0, "kcal": 85, "tkpi": "Telur ayam ras, segar"},
+          {"raw": "3 sdm kecap manis", "name": "kecap manis", "grams": 36.0, "kcal": 108, "tkpi": "Kecap manis pedas"}
+        ]
+      },
+      "ingredients_raw": [
+        "Daging Goreng ::", "250 gram daging kambing", "1 sdt lada", "2.5 sdt garam", "secukupnya Air", "Minyak u/ menggoreng", "Nasi Goreng Kecap ::", "2 piring nasi putih hangat",
+        "1 sdt garam", "1/2 sdt lada putih bubuk", "1 butir telur", "3 sdm kecap manis", "1 sdm blueband"
+      ]
+    },
+    {
+      "id": 5614,
+      "title": "Nasi goreng",
+      "category": ["kambing"],
+      "loves": 0,
+      "main": [
+        "bawang putih", "bawang merah", "telur", "sosis", "cabai giling", "nasi", "kecap manis", "saus tiram",
+        "seledri", "bumbu kambing"
+      ],
+      "n_steps": 8,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 0.91,
+        "clear_quantity": 0.64,
+        "total": {
+          "energi_kkal": 629.6, "protein_g": 26.4, "lemak_g": 7.9, "karbohidrat_g": 103.3, "serat_g": 0.5, "kalsium_mg": 124.6,
+          "besi_mg": 2.5, "natrium_mg": 2212.4
+        }
+      }
+    },
+    {
+      "id": 6348,
+      "title": "Nasi Goreng Sapi",
+      "category": ["sapi"],
+      "loves": 7,
+      "main": [
+        "nasi", "daging sapi", "cabai hijau", "bawang bombay", "bawang merah", "bawang putih", "cabai rawit", "curry"
+      ],
+      "n_steps": 2,
+      "nutrition": {
+        "servings": 4,
+        "confidence": "tinggi",
+        "found_in_tkpi": 0.91,
+        "clear_quantity": 0.64,
+        "total": {
+          "energi_kkal": 969.2, "protein_g": 15.7, "lemak_g": 16.6, "karbohidrat_g": 176.0, "serat_g": 3.3, "kalsium_mg": 149.8,
+          "besi_mg": 0.5, "natrium_mg": 1198.7
+        }
+      }
+    },
+    {
+      "id": 6457,
+      "title": "Nasi Goreng Sapi",
+      "category": ["sapi"],
+      "loves": 3,
+      "main": ["nasi", "bakso sapi", "bawang merah", "bawang putih", "cabai merah", "terasi"],
+      "n_steps": 4,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "sedang",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.33,
+        "total": {
+          "energi_kkal": 432.2, "protein_g": 9.1, "lemak_g": 0.8, "karbohidrat_g": 89.9, "serat_g": 0.5, "kalsium_mg": 192.9,
+          "besi_mg": 2.8, "natrium_mg": 1294.5
+        }
+      }
+    },
+    {
+      "id": 6988,
+      "title": "Nasi goreng sapi",
+      "category": ["sapi"],
+      "loves": 5,
+      "main": [
+        "nasi", "daging sapi", "daun bawang", "telur", "kecap asin", "kecap manis", "bawang merah", "bawang putih",
+        "kemiri", "cabai merah", "cabai rawit"
+      ],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.77,
+        "total": {
+          "energi_kkal": 604.4, "protein_g": 31.0, "lemak_g": 23.6, "karbohidrat_g": 59.9, "serat_g": 2.6, "kalsium_mg": 131.1,
+          "besi_mg": 4.5, "natrium_mg": 2018.3
+        }
+      }
+    },
+    {
+      "id": 8171,
+      "title": "Nasi Goreng Tahu",
+      "category": ["tahu"],
+      "loves": 3,
+      "main": ["nasi", "tahu", "kecap manis", "bawang putih", "nugget", "ayam wings"],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "rendah",
+        "found_in_tkpi": 0.86,
+        "clear_quantity": 0.0,
+        "total": {
+          "energi_kkal": 454.9, "protein_g": 9.5, "lemak_g": 2.9, "karbohidrat_g": 91.2, "serat_g": 0.0, "kalsium_mg": 83.9,
+          "besi_mg": 0.5, "natrium_mg": 1540.4
+        }
+      }
+    },
+    {
+      "id": 9736,
+      "title": "Bubur telur",
+      "category": ["telur"],
+      "loves": 2,
+      "main": ["bawang putih", "bawang bombay", "nasi", "telur", "keju"],
+      "n_steps": 9,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.67,
+        "total": {
+          "energi_kkal": 488.9, "protein_g": 15.1, "lemak_g": 7.5, "karbohidrat_g": 81.7, "serat_g": 0.2, "kalsium_mg": 185.6,
+          "besi_mg": 1.8, "natrium_mg": 1387.6
+        }
+      }
+    },
+    {
+      "id": 10361,
+      "title": "Opor ayam telur",
+      "category": ["telur"],
+      "loves": 1,
+      "main": [
+        "ayam", "telur", "bawang putih", "bawang merah", "kemiri", "tomat", "kunyit", "lengkuas",
+        "daun salam", "daun jeruk", "serai", "santan"
+      ],
+      "n_steps": 4,
+      "nutrition": {
+        "servings": 8,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.86,
+        "total": {
+          "energi_kkal": 3901.1, "protein_g": 229.0, "lemak_g": 305.0, "karbohidrat_g": 40.4, "serat_g": 5.5, "kalsium_mg": 537.8,
+          "besi_mg": 21.8, "natrium_mg": 2805.8
+        }
+      }
+    },
+    {
+      "id": 10477,
+      "title": "Telur orak arik",
+      "category": ["telur"],
+      "loves": 4,
+      "main": ["telur", "bawang putih", "cabai merah", "kecap manis"],
+      "n_steps": 5,
+      "nutrition": {
+        "servings": 1,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.57,
+        "total": {
+          "energi_kkal": 353.6, "protein_g": 14.3, "lemak_g": 26.1, "karbohidrat_g": 11.3, "serat_g": 0.2, "kalsium_mg": 116.6,
+          "besi_mg": 3.6, "natrium_mg": 1522.5
+        }
+      }
+    },
+    {
+      "id": 10680,
+      "title": "Thai Sun Egg (inspired from Webtoon Lazy Cooking)",
+      "category": ["telur"],
+      "loves": 12,
+      "main": ["telur", "nasi", "daun bawang"],
+      "n_steps": 5,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.67,
+        "total": {
+          "energi_kkal": 711.3, "protein_g": 19.5, "lemak_g": 31.0, "karbohidrat_g": 78.8, "serat_g": 0.4, "kalsium_mg": 149.9,
+          "besi_mg": 3.4, "natrium_mg": 356.4
+        }
+      }
+    },
+    {
+      "id": 11526,
+      "title": "Orek tempe ala rumahan",
+      "category": ["tempe"],
+      "loves": 27,
+      "main": ["tempe", "bawang merah", "bawang putih", "daun salam", "kecap manis", "cabai"],
+      "n_steps": 6,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.71,
+        "total": {
+          "energi_kkal": 679.1, "protein_g": 41.4, "lemak_g": 31.0, "karbohidrat_g": 60.0, "serat_g": 2.5, "kalsium_mg": 126.9,
+          "besi_mg": 8.2, "natrium_mg": 984.8
+        }
+      }
+    },
+    {
+      "id": 11808,
+      "title": "Orek tempe kuah sederhana",
+      "category": ["tempe"],
+      "loves": 6,
+      "main": ["tempe", "bawang putih", "bawang merah", "cabai", "kecap manis"],
+      "n_steps": 5,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "sedang",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.33,
+        "total": {
+          "energi_kkal": 561.3, "protein_g": 50.7, "lemak_g": 20.0, "karbohidrat_g": 46.2, "serat_g": 2.7, "kalsium_mg": 144.6,
+          "besi_mg": 10.1, "natrium_mg": 1550.5
+        }
+      }
+    },
+    {
+      "id": 12500,
+      "title": "Oseng Tempe Tahu untuk Diet",
+      "category": ["tempe"],
+      "loves": 37,
+      "main": ["tempe", "tahu", "cabai", "cabai aida", "kecap manis"],
+      "n_steps": 8,
+      "nutrition": {
+        "servings": 1,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.6,
+        "total": {
+          "energi_kkal": 158.0, "protein_g": 11.6, "lemak_g": 4.4, "karbohidrat_g": 16.0, "serat_g": 0.5, "kalsium_mg": 155.8,
+          "besi_mg": 2.8, "natrium_mg": 369.4
+        }
+      }
+    },
+    {
+      "id": 12569,
+      "title": "Orek tempe basah",
+      "category": ["tempe"],
+      "loves": 6,
+      "main": ["tempe", "bawang merah", "cabai merah", "kecap manis"],
+      "n_steps": 4,
+      "nutrition": {
+        "servings": 1,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.5,
+        "total": {
+          "energi_kkal": 330.1, "protein_g": 25.6, "lemak_g": 10.0, "karbohidrat_g": 34.6, "serat_g": 1.6, "kalsium_mg": 82.5,
+          "besi_mg": 5.0, "natrium_mg": 1539.7
+        }
+      }
+    },
+    {
+      "id": 12714,
+      "title": "Tumis tempe pedas manis ala anak kost 😆",
+      "category": ["tempe"],
+      "loves": 11,
+      "main": ["tempe", "cabai", "kecap manis", "bawang putih", "bawang merah"],
+      "n_steps": 6,
+      "nutrition": {
+        "servings": 1,
+        "confidence": "sedang",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.0,
+        "total": {
+          "energi_kkal": 164.9, "protein_g": 10.9, "lemak_g": 4.0, "karbohidrat_g": 21.4, "serat_g": 0.7, "kalsium_mg": 42.7,
+          "besi_mg": 2.1, "natrium_mg": 1534.8
+        },
+        "items": [
+          {"raw": "potong dadu tempe", "name": "tempe", "grams": 50.0, "kcal": 100, "tkpi": "Tempe kedelai murni, mentah"},
+          {"raw": "cabai dipotong tipis tipis", "name": "cabai", "grams": 10.0, "kcal": 4, "tkpi": "Cabai merah segar"},
+          {"raw": "kecap", "name": "kecap manis", "grams": 15.0, "kcal": 45, "tkpi": "Kecap manis pedas"},
+          {"raw": "garam", "name": "garam", "grams": 3.0, "kcal": 0, "tkpi": "Garam"},
+          {"raw": "bawang putih dipotong tipis tipis", "name": "bawang putih", "grams": 10.0, "kcal": 11, "tkpi": "Bawang putih"},
+          {"raw": "bawang merah dipotong tipis tipis", "name": "bawang merah", "grams": 10.0, "kcal": 5, "tkpi": "Bawang merah"}
+        ]
+      },
+      "ingredients_raw": [
+        "potong dadu Tempe", "Cabai dipotong tipis tipis", "Kecap", "Garam", "Bawang putih dipotong tipis tipis", "Bawang merah dipotong tipis tipis"
+      ]
+    },
+    {
+      "id": 13440,
+      "title": "Udang goreng mentega",
+      "category": ["udang"],
+      "loves": 2,
+      "main": ["udang", "bawang putih", "bawang bombay", "mentega"],
+      "n_steps": 6,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.6,
+        "total": {
+          "energi_kkal": 326.5, "protein_g": 53.4, "lemak_g": 8.1, "karbohidrat_g": 5.2, "serat_g": 0.1, "kalsium_mg": 356.0,
+          "besi_mg": 20.3, "natrium_mg": 1682.8
+        }
+      }
+    },
+    {
+      "id": 13546,
+      "title": "Udang Masak Mentega",
+      "category": ["udang"],
+      "loves": 2,
+      "main": ["udang", "bawang bombay", "mentega", "bawang putih"],
+      "n_steps": 8,
+      "nutrition": {
+        "servings": 5,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.5,
+        "total": {
+          "energi_kkal": 750.6, "protein_g": 107.1, "lemak_g": 23.1, "karbohidrat_g": 18.6, "serat_g": 3.0, "kalsium_mg": 740.3,
+          "besi_mg": 40.2, "natrium_mg": 2142.9
+        }
+      }
+    },
+    {
+      "id": 13908,
+      "title": "Udang goreng mentega sederhana",
+      "category": ["udang"],
+      "loves": 29,
+      "main": ["udang", "bawang putih", "bawang bombay", "mentega"],
+      "n_steps": 4,
+      "nutrition": {
+        "servings": 3,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.8,
+        "total": {
+          "energi_kkal": 627.9, "protein_g": 54.6, "lemak_g": 34.0, "karbohidrat_g": 18.9, "serat_g": 3.0, "kalsium_mg": 405.1,
+          "besi_mg": 20.6, "natrium_mg": 1906.9
+        }
+      }
+    },
+    {
+      "id": 14587,
+      "title": "Udang Goreng Mentega Ala Ibun",
+      "category": ["udang"],
+      "loves": 8,
+      "main": ["udang", "mentega", "jahe"],
+      "n_steps": 3,
+      "nutrition": {
+        "servings": 3,
+        "confidence": "sedang",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.4,
+        "total": {
+          "energi_kkal": 2000.2, "protein_g": 31.7, "lemak_g": 202.7, "karbohidrat_g": 4.1, "serat_g": 1.2, "kalsium_mg": 252.7,
+          "besi_mg": 14.8, "natrium_mg": 3063.5
+        }
+      }
+    },
+    {
+      "id": 14595,
+      "title": "Butter Garlic Prawn (Udang saus mentega) Non MSG",
+      "category": ["udang"],
+      "loves": 13,
+      "main": ["udang", "bawang putih", "mentega"],
+      "n_steps": 6,
+      "nutrition": {
+        "servings": 2,
+        "confidence": "tinggi",
+        "found_in_tkpi": 1.0,
+        "clear_quantity": 0.75,
+        "total": {
+          "energi_kkal": 550.3, "protein_g": 52.9, "lemak_g": 34.0, "karbohidrat_g": 2.7, "serat_g": 0.0, "kalsium_mg": 355.0,
+          "besi_mg": 20.5, "natrium_mg": 1886.6
+        },
+        "items": [
+          {"raw": "250 gr udang segar", "name": "udang", "grams": 250.0, "kcal": 228, "tkpi": "Udang, segar"},
+          {"raw": "2 siung bawang putih", "name": "bawang putih", "grams": 10.0, "kcal": 11, "tkpi": "Bawang putih"},
+          {"raw": "3 sdm mentega", "name": "mentega", "grams": 42.0, "kcal": 312, "tkpi": "Mentega"},
+          {"raw": "secukupnya garam", "name": "garam", "grams": 3.0, "kcal": 0, "tkpi": "Garam"}
+        ]
+      },
+      "ingredients_raw": ["250 gr udang segar", "2 siung bawang putih", "3 sdm mentega/butter (sy pakai blueband)", "Secukupnya garam"]
+    }
+  ],
+  "substitutions": {
+    "santan": ["susu cair", "susu evaporasi", "krim kental"],
+    "kecap manis": ["kecap asin + gula merah", "kecap asin + gula"],
+    "kecap asin": ["kecap manis + sedikit garam", "kecap ikan"],
+    "saus tiram": ["kecap asin + sedikit gula", "kecap manis + kecap asin"],
+    "bawang bombay": ["bawang merah", "daun bawang"],
+    "bawang merah": ["bawang bombay", "bawang merah goreng"],
+    "bawang putih": ["bawang putih bubuk"],
+    "daun bawang": ["bawang bombay", "seledri"],
+    "seledri": ["daun bawang", "peterseli"],
+    "mentega": ["margarin", "minyak goreng"],
+    "tepung maizena": ["tepung tapioka", "tepung terigu"],
+    "tepung terigu": ["tepung beras", "tepung bumbu serbaguna"],
+    "cabai rawit": ["cabai merah", "cabai bubuk", "saus sambal"],
+    "cabai merah": ["cabai rawit (lebih pedas)", "paprika merah", "cabai bubuk"],
+    "cabai": ["cabai bubuk", "saus sambal"],
+    "tomat": ["saus tomat", "asam jawa"],
+    "keju": ["susu bubuk", "mayones"],
+    "serai": ["kulit jeruk nipis", "daun jeruk"],
+    "lengkuas": ["jahe (sedikit)"],
+    "jahe": ["lengkuas", "jahe bubuk"],
+    "kunyit": ["kunyit bubuk"],
+    "kemiri": ["kacang mete", "kacang tanah sangrai"],
+    "daun salam": ["daun jeruk"],
+    "daun jeruk": ["daun salam", "kulit jeruk nipis"],
+    "terasi": ["kecap ikan", "petis udang"],
+    "ayam": ["tahu", "tempe", "jamur"],
+    "daging sapi": ["daging ayam", "jamur", "tempe"],
+    "daging kambing": ["daging sapi"],
+    "udang": ["ayam", "cumi", "tahu"],
+    "tahu": ["tempe", "telur"],
+    "tempe": ["tahu", "jamur"],
+    "telur": ["tahu sutra (untuk tumisan)", "tepung + air (untuk adonan)"]
+  },
+  "normalization_examples": [
+    {"input": "2 siung baput (cincang)", "output": "bawang putih"},
+    {"input": "1/2 kg ayam potong 12", "output": "ayam"},
+    {"input": "Cabe rawit merah secukupnya", "output": "cabai rawit merah"},
+    {"input": "telor 3 butir", "output": "telur"},
+    {"input": "Bombay 1/2 buah", "output": "bawang bombay"},
+    {"input": "bawng putih", "output": "bawang putih", "method": "fuzzy"}
+  ],
+  "idf_examples": [
+    {"ingredient": "bawang putih", "recipes_containing": 12215, "idf": 1.184},
+    {"ingredient": "bawang merah", "recipes_containing": 9142, "idf": 1.474},
+    {"ingredient": "telur", "recipes_containing": 3271, "idf": 2.501},
+    {"ingredient": "kecap manis", "recipes_containing": 3969, "idf": 2.308},
+    {"ingredient": "tempe", "recipes_containing": 1759, "idf": 3.122},
+    {"ingredient": "udang", "recipes_containing": 1704, "idf": 3.153},
+    {"ingredient": "santan", "recipes_containing": 1188, "idf": 3.514},
+    {"ingredient": "mentega", "recipes_containing": 555, "idf": 4.274},
+    {"ingredient": "nasi", "recipes_containing": 256, "idf": 5.046},
+    {"ingredient": "kemangi", "recipes_containing": 468, "idf": 4.444}
+  ],
+  "idf": {
+    "bawang putih": 1.18408, "bawang merah": 1.473838, "kecap manis": 2.30806, "cabai rawit": 2.412302, "jahe": 2.443249, "tomat": 2.455141,
+    "daun bawang": 2.500509, "telur": 2.501425, "cabai merah": 2.556393, "daun salam": 2.564823, "lengkuas": 2.630078, "kunyit": 2.711512,
+    "daun jeruk": 2.716806, "serai": 2.719463, "bawang bombay": 2.753482, "kemiri": 2.768538, "ketumbar": 2.787885, "ayam": 3.040771,
+    "saus tiram": 3.116412, "tempe": 3.121513, "tahu": 3.121513, "udang": 3.153261, "wortel": 3.233842, "gula merah": 3.342528,
+    "tepung terigu": 3.370557, "daging sapi": 3.374208, "cabai rawit merah": 3.466086, "daging kambing": 3.48552, "santan": 3.513714, "jeruk nipis": 3.704991,
+    "cabai hijau": 3.821501, "cabai merah keriting": 3.839978, "cabai": 3.862371, "kentang": 3.877987, "seledri": 3.930173, "pala": 3.993352,
+    "tepung maizena": 4.062248, "saus tomat": 4.073961, "kecap asin": 4.17296, "bawang goreng": 4.214459, "kol": 4.254223, "mentega": 4.273814,
+    "margarin": 4.277417, "kayu manis": 4.281034, "cengkeh": 4.338832, "minyak wijen": 4.402219, "kemangi": 4.443979, "buncis": 4.496508,
+    "saus sambal": 4.521537, "merica hitam": 4.530797, "terasi": 4.573558, "cabai keriting": 4.593167, "kapulaga": 4.59813, "tepung tapioka": 4.664993,
+    "kencur": 4.716846, "jinten": 4.798524, "tepung beras": 4.897488, "asam jawa": 4.914409, "kacang": 4.914409, "cabai rawit hijau": 4.99987,
+    "nasi": 5.045506, "saus teriyaki": 5.196419, "gula garam": 5.20551, "ikan tongkol": 5.214684, "tomat hijau": 5.219303, "brokoli": 5.223944,
+    "keju": 5.228606, "gula putih": 5.296264, "air asam jawa": 5.311378, "cabai merah kriting": 5.316467, "pete": 5.331892, "tepung bumbu": 5.352835,
+    "tepung roti": 5.396085, "telur rebus": 5.401625, "kemiri sangrai": 5.407196, "tepung panir": 5.407196, "kelapa": 5.412798, "sosis": 5.429796,
+    "daun pisang": 5.452918, "jintan": 5.519408, "bunga lawang": 5.519408, "kubis": 5.525678, "bawang merah goreng": 5.531987, "daun kunyit": 5.544726,
+    "nanas": 5.557629, "putih telur": 5.570701, "toge": 5.590636, "kecap ikan": 5.590636, "kecap inggris": 5.624769, "tepung kanji": 5.624769,
+    "ladaku": 5.638755, "salam": 5.660108, "saus cabai": 5.696742, "air jeruk nipis": 5.71178, "kacang tanah": 5.71178, "tusuk sate": 5.719385,
+    "tauge": 5.719385, "cabai rawit setan": 5.742552, "madu": 5.7583, "iga sapi": 5.782397, "telur puyuh": 5.790561, "timun": 5.790561,
+    "ikan patin": 5.798791, "garam gula": 5.80709, "air es": 5.815458, "mayones": 5.823897, "cabai kriting": 5.823897, "daging": 5.832408,
+    "air panas": 5.840992, "olive minyak goreng": 5.84965, "cabai setan": 5.867194, "baking": 5.885052, "ikan tuna": 5.903234, "tepung sagu": 5.931143,
+    "beras": 5.950191, "tepung bumbu serbaguna": 5.959853, "tapioka": 5.959853, "lemon": 5.969609, "sawi hijau": 5.969609, "ikan lele": 5.979461,
+    "cabai keriting merah": 5.979461, "cuka": 5.989412, "tepung serbaguna": 6.009614, "susu cair": 6.019871, "ikan nila": 6.019871, "tahu goreng": 6.030234,
+    "paprika hijau": 6.030234, "ikan gurame": 6.030234, "paprika": 6.040705, "sangrai": 6.061982, "ikan kembung": 6.061982, "tepung": 6.083722,
+    "sawi putih": 6.083722, "oregano": 6.094772, "paprika merah": 6.117245, "ketumbar sangrai": 6.140235, "sambal": 6.140235, "bakso": 6.175741,
+    "jagung manis": 6.175741, "ikan bandeng": 6.187863, "kulit lumpia": 6.200133, "daging sapi giling": 6.212555, "ayam kampung": 6.212555, "mie": 6.225134,
+    "asam kandis": 6.225134, "kulit pangsit": 6.225134, "ikan teri": 6.237873, "sawi": 6.263849, "iga kambing": 6.277094, "petai": 6.290517,
+    "bakso sapi": 6.451447, "cabai giling": 7.193384, "bumbu kambing": 7.459088, "minyak panas": 7.503539, "lalapan": 8.291997, "sambal bawang": 8.51514,
+    "ayam broiler": 8.648672, "curry": 8.802822, "bumbu ayam": 8.802822, "nugget": 8.985144, "ayam wings": 9.208287, "sambal korek": 9.208287,
+    "bumbu gule bamboe": 9.49597, "peres ketumbar": 9.49597, "tepung friedchicken": 9.901435, "cabai aida": 9.901435, "sdth paprika": 9.901435, "sdth kaldu": 9.901435,
+    "sdth bawang putih": 9.901435, "tepung ayam serbaguna": 9.901435, "sdth merica": 9.901435, "sdth kunyit": 9.901435, "sdth ketumbar": 9.901435, "sdth gula": 9.901435,
+    "sdth cabai": 9.901435
+  },
+  "normalizer": {
+    "max_words": 3,
+    "unit_phrases": [
+      "sendok makan", "sendok teh", "sendok sayur", "sesuai selera", "sesuai rasa", "secukup nya", "secukupnya", "kurang lebih",
+      "kira kira", "ukuran sedang", "ukuran besar", "ukuran kecil"
+    ],
+    "clause_breakers": [
+      "untuk", "utk", "buat", "yg", "yang", "sampai", "hingga", "merk",
+      "merek", "bisa", "agar", "supaya", "biar", "banyaknya", "tergantung", "sesuai",
+      "kalau", "jika", "bila"
+    ],
+    "units": [
+      "batang", "bgks", "bh", "biji", "bj", "bks", "bngks", "bonggol",
+      "botol", "btg", "btng", "btr", "buah", "bungkus", "butir", "cangkir",
+      "cc", "centong", "cm", "cubit", "cup", "ekor", "gelas", "genggam",
+      "gls", "gr", "gram", "grm", "helai", "ibu", "ikat", "jari",
+      "jempol", "jumput", "kaleng", "kantong", "keping", "kg", "kilo", "kotak",
+      "kuntum", "lbr", "lembar", "liter", "lmbr", "lonjor", "lt", "ltr",
+      "mangkok", "mangkuk", "ml", "mm", "munjung", "ons", "pack", "pak",
+      "papan", "pcs", "penuh", "piring", "plastik", "porsi", "potong", "ptg",
+      "ruas", "sachet", "saset", "sct", "sdikit", "sdm", "sdmk", "sdt",
+      "sdtk", "sebuah", "sebungkus", "secangkir", "secubit", "segelas", "seiris", "sejempol",
+      "sejumput", "semangkuk", "sendok", "sepiring", "sepotong", "seruas", "seujung", "sisir",
+      "siuang", "siung", "slice", "sm", "tangkai", "tetes"
+    ],
+    "stopwords": [
+      "abc", "agak", "airnya", "aja", "ajinomoto", "aku", "ambil", "atau",
+      "bagian", "bagus", "bango", "banyak", "beku", "belah", "bersih", "bersihkan",
+      "besar", "bijinya", "bila", "blueband", "boleh", "buang", "bubuk", "bulat",
+      "butiran", "cincang", "cuci", "dadu", "dan", "daunnya", "dengan", "dgn",
+      "di", "dibelah", "dibersihkan", "dibuang", "dicincang", "digeprek", "digoreng", "dihaluskan",
+      "diiris", "dikeprek", "dikocok", "dikupas", "dilarutkan", "dimemarkan", "dingin", "diparut",
+      "dipotong", "dirajang", "direbus", "direndam", "disisir", "disuwir", "ditumbuk", "diulek",
+      "dll", "dsb", "fresh", "geprak", "geprek", "halus", "haluskan", "hangat",
+      "indofood", "instan", "iris", "irisan", "iriskan", "isi", "isinya", "jika",
+      "juga", "kalau", "kalo", "kasar", "kecil", "kemarin", "kemasan", "kepalanya",
+      "keprek", "kira", "kobe", "kocok", "kualitas", "kulitnya", "kupas", "kurang",
+      "kurleb", "lagi", "larutkan", "lebih", "lembek", "lepas", "maggi", "masako",
+      "matang", "me", "melintang", "memanjang", "memar", "memarkan", "mendidih", "menggoreng",
+      "menjadi", "mentah", "menumis", "merebus", "merek", "merk", "of", "opsional",
+      "optional", "pakai", "pake", "panjang", "parut", "parutan", "potongan", "powder",
+      "pulen", "rajang", "rasa", "rendam", "royco", "saja", "sajiku", "saori",
+      "sasa", "saya", "sckp", "sckpnya", "scukupnya", "sdikit", "sebentar", "seckpnya",
+      "secuil", "secukupny", "secukupnya", "sedang", "sedikit", "segar", "segenggam", "segitiga",
+      "seikat", "sekitar", "selera", "serong", "serut", "sesuai", "sesuaikan", "setengah",
+      "siap", "sisa", "skip", "suka", "suwir", "tanpa", "tipis", "tumbuk",
+      "uk", "ukuran", "ulek", "unsalted", "utuh", "ya"
+    ],
+    "slang": {
+      "baput": "bawang putih", "bawput": "bawang putih", "bwg putih": "bawang putih", "bwang putih": "bawang putih", "bawang pth": "bawang putih", "b putih": "bawang putih",
+      "bamer": "bawang merah", "bawmer": "bawang merah", "bwg merah": "bawang merah", "bwang merah": "bawang merah", "bawang mrh": "bawang merah", "b merah": "bawang merah",
+      "bawang daun": "daun bawang", "bawang prei": "daun bawang", "prei": "daun bawang", "bawang pre": "daun bawang", "bawang bombai": "bawang bombay", "bombai": "bombay",
+      "onion": "bawang bombay", "garlic": "bawang putih", "cabe": "cabai", "cabay": "cabai", "lombok": "cabai", "chili": "cabai",
+      "ijo": "hijau", "telor": "telur", "telur ayam": "telur", "egg": "telur", "eggs": "telur", "nasi putih": "nasi",
+      "indomie": "mie", "mie instan": "mie", "mi": "mie", "mie telur": "mie", "dada ayam": "ayam", "paha ayam": "ayam",
+      "sayap ayam": "ayam", "ayam fillet": "ayam", "fillet ayam": "ayam", "ayam filet": "ayam", "ayam dada": "ayam", "filet ayam": "ayam",
+      "daging ayam": "ayam", "chicken": "ayam", "ayam potong": "ayam", "beef": "daging sapi", "shrimp": "udang", "tahu putih": "tahu",
+      "tahu kuning": "tahu", "tahu coklat": "tahu", "sereh": "serai", "sere": "serai", "kunir": "kunyit", "laos": "lengkuas",
+      "saos": "saus", "sauce": "saus", "merica bubuk": "merica", "lada": "merica", "lada putih": "merica", "lada hitam": "merica hitam",
+      "pepper": "merica", "penyedap rasa": "penyedap", "kaldu bubuk": "penyedap", "kaldu ayam bubuk": "penyedap", "micin": "penyedap", "royko": "penyedap",
+      "penyedap ayam": "penyedap", "kaldu jamur": "penyedap", "sambel": "sambal", "tomat merah": "tomat", "daun seledri": "seledri", "msg": "penyedap",
+      "vetsin": "penyedap", "gula pasir": "gula", "garam dapur": "garam", "garam halus": "garam", "salt": "garam", "sugar": "gula",
+      "gula jawa": "gula merah", "gula aren": "gula merah", "minyak sayur": "minyak goreng", "minyak makan": "minyak goreng", "oil": "minyak goreng", "air putih": "air",
+      "air matang": "air", "water": "air", "santan kental": "santan", "santan cair": "santan", "santan kara": "santan", "kara": "santan",
+      "butter": "mentega", "margarine": "margarin", "blue band": "margarin", "daun jeruk purut": "daun jeruk", "daun kemangi": "kemangi", "jeruk limau": "jeruk nipis",
+      "meizena": "maizena", "mayonaise": "mayones", "mayonnaise": "mayones", "mayo": "mayones", "tomato": "tomat", "keju cheddar": "keju",
+      "cheese": "keju"
+    },
+    "prefix_rules": {
+      "bombay": "bawang", "rawit": "cabai", "maizena": "tepung", "terigu": "tepung", "lele": "ikan", "nila": "ikan",
+      "tongkol": "ikan", "bandeng": "ikan", "gurame": "ikan", "gurami": "ikan", "patin": "ikan", "kakap": "ikan",
+      "tuna": "ikan", "salmon": "ikan", "kembung": "ikan", "mujair": "ikan", "teri": "ikan", "tenggiri": "ikan",
+      "cakalang": "ikan", "dori": "ikan", "bawal": "ikan", "selar": "ikan", "layang": "ikan", "baronang": "ikan"
+    },
+    "kecap_types": ["asam", "asin", "ikan", "inggris", "manis"],
+    "exact_only": {
+      "sapi": "daging sapi", "kambing": "daging kambing", "cabai cabai": "cabai", "kaldu": "penyedap", "kaldu ayam": "penyedap", "kaldu sapi": "penyedap"
+    },
+    "drop_phrases": [
+      "air secukupnya untuk", "bahan", "bahan bahan", "bahan pelengkap", "bahan sambal", "bahan saus", "bahan utama", "bumbu",
+      "bumbu bumbu", "bumbu halus", "bumbu iris", "bumbu lainnya", "bumbu marinasi", "bumbu pelengkap", "bumbu tumis", "isian",
+      "marinasi", "pelengkap", "secukupnya", "taburan", "topping"
+    ],
+    "fragment_words": [
+      "asin", "besar", "goreng", "hijau", "kecil", "kering", "keriting", "kuning",
+      "manis", "merah", "pedas", "putih", "rebus", "sedang", "segar"
+    ],
+    "title_slang": {
+      "nasgor": "nasi goreng", "nasi gr": "nasi goreng", "migor": "mie goreng", "mi": "mie", "bakmi": "bakmie", "telor": "telur",
+      "cabe": "cabai", "sereh": "serai", "krispy": "krispi", "crispy": "krispi", "kriuk": "krispi", "kare": "kari",
+      "curry": "kari", "sambel": "sambal", "rica rica": "rica", "ricarica": "rica", "bombai": "bombay", "tumis": "oseng",
+      "osengan": "oseng", "tumisan": "oseng", "sop": "sup", "soup": "sup", "egg": "telur", "chicken": "ayam",
+      "beef": "sapi", "shrimp": "udang", "prawn": "udang", "fried rice": "nasi goreng", "gule": "gulai", "bergedel": "perkedel",
+      "pergedel": "perkedel"
+    }
+  },
+  "nutrition_reference": {
+    "daily_values_alg_bpom": {"energi_kkal": 2150, "protein_g": 60, "lemak_g": 67, "karbohidrat_g": 325, "serat_g": 30},
+    "grams_per_serving": 150
+  },
+  "quantity_parser": {
+    "unit_grams": {
+      "gr": 1, "kg": 1000, "ons": 100, "ml": 1, "liter": 1000, "sdm": 12,
+      "sdt": 4, "gelas": 200, "mangkok": 250, "piring": 250, "bungkus": 50, "sachet": 20,
+      "ikat": 150, "papan": 250, "ruas": 10, "siung": 5, "lembar": 0.5, "batang": 10,
+      "potong": 50, "jumput": 0.5
+    },
+    "piece_grams": {
+      "telur": 55, "bawang putih": 5, "bawang merah": 6, "cabai rawit": 2, "tomat": 80, "kentang": 150,
+      "tahu": 60, "tempe": 200, "ayam": 600, "udang": 15, "kemiri": 3
+    },
+    "tkpi_per_100g": {
+      "bawang putih": {"tkpi": "Bawang putih", "kcal": 112.0, "protein_g": 4.0, "fat_g": 0.0, "carb_g": 23.0},
+      "bawang merah": {"tkpi": "Bawang merah", "kcal": 46.0, "protein_g": 1.0, "fat_g": 0.0, "carb_g": 9.0},
+      "telur": {"tkpi": "Telur ayam ras, segar", "kcal": 154.0, "protein_g": 12.0, "fat_g": 10.0, "carb_g": 0.0},
+      "ayam": {"tkpi": "Ayam, daging, segar", "kcal": 298.0, "protein_g": 18.0, "fat_g": 25.0, "carb_g": 0.0},
+      "daging sapi": {"tkpi": "Sapi, daging, lemak sedang, segar", "kcal": 201.0, "protein_g": 18.0, "fat_g": 14.0, "carb_g": 0.0},
+      "tempe": {"tkpi": "Tempe kedelai murni, mentah", "kcal": 201.0, "protein_g": 20.0, "fat_g": 8.0, "carb_g": 13.0},
+      "tahu": {"tkpi": "Tahu, mentah", "kcal": 89.0, "protein_g": 10.0, "fat_g": 4.0, "carb_g": 0.0},
+      "udang": {"tkpi": "Udang, segar", "kcal": 91.0, "protein_g": 21.0, "fat_g": 0.0, "carb_g": 0.0},
+      "nasi": {"tkpi": "Nasi", "kcal": 180.0, "protein_g": 3.0, "fat_g": 0.0, "carb_g": 39.0},
+      "kecap manis": {"tkpi": "Kecap manis pedas", "kcal": 300.0, "protein_g": 2.0, "fat_g": 0.0, "carb_g": 73.0},
+      "minyak goreng": {"tkpi": "Minyak kelapa sawit", "kcal": 884.0, "protein_g": 0.0, "fat_g": 100.0, "carb_g": 0.0},
+      "gula": {"tkpi": "Gula putih", "kcal": 394.0, "protein_g": 0.0, "fat_g": 0.0, "carb_g": 94.0},
+      "santan": {"tkpi": "Santan (dengan air)", "kcal": 122.0, "protein_g": 2.0, "fat_g": 10.0, "carb_g": 7.0},
+      "cabai rawit": {"tkpi": "Cabai rawit, segar", "kcal": 120.0, "protein_g": 4.0, "fat_g": 2.0, "carb_g": 19.0},
+      "tomat": {"tkpi": "Tomat merah, segar", "kcal": 28.0, "protein_g": 1.0, "fat_g": 0.0, "carb_g": 4.0},
+      "mentega": {"tkpi": "Mentega", "kcal": 742.0, "protein_g": 0.0, "fat_g": 81.0, "carb_g": 1.0},
+      "kentang": {"tkpi": "Kentang, segar", "kcal": 67.0, "protein_g": 2.0, "fat_g": 0.0, "carb_g": 12.0},
+      "wortel": {"tkpi": "Wortel, segar", "kcal": 41.0, "protein_g": 1.0, "fat_g": 0.0, "carb_g": 7.0},
+      "tepung terigu": {"tkpi": "Tepung terigu", "kcal": 333.0, "protein_g": 9.0, "fat_g": 1.0, "carb_g": 77.0},
+      "kemiri": {"tkpi": "Kemiri", "kcal": 675.0, "protein_g": 19.0, "fat_g": 63.0, "carb_g": 8.0}
+    },
+    "examples": [
+      {"input": "1 1/2 sdm kecap manis", "grams": 18.0},
+      {"input": "2 siung bawang putih", "grams": 10.0},
+      {"input": "3 butir telur", "grams": 165.0},
+      {"input": "1/2 kg ayam", "grams": 500.0},
+      {"input": "1 papan tempe", "grams": 250.0},
+      {"input": "garam secukupnya", "grams": 3},
+      {"input": "minyak untuk menggoreng", "grams": 15}
+    ]
+  }
+}
