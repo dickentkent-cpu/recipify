@@ -7,6 +7,25 @@ const DEFAULT_MODEL = 'gemini-3.6-flash';
 const HISTORY_LIMIT = 10;
 const MAX_QUESTION = 500;
 const MAX_FIELD = 4000;
+const TIMEOUT_MS = 50000;
+
+// GET /api/ask → cek konfigurasi tanpa membocorkan key: ada key?, model apa?, versi Node,
+// dan apakah Google menerima key + nama model ini.
+async function check(res, key) {
+  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const out = { keySet: !!key, model, node: process.version, fetch: typeof fetch === 'function' };
+  if (key && out.fetch) {
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model), { headers: { 'x-goog-api-key': key } });
+      const d = await r.json().catch(() => ({}));
+      out.gemini = r.ok ? 'OK: key dan model diterima' : 'Gemini ' + r.status + ': ' + String((d.error && d.error.message) || '').slice(0, 300);
+    } catch (e) {
+      out.gemini = 'Gagal menghubungi Gemini: ' + String((e.cause && e.cause.code) || e.message || e);
+    }
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(200).json(out);
+}
 
 const GUARDRAILS = `ATURAN:
 1. Hanya jawab pertanyaan seputar memasak, terutama resep di atas (langkah, bahan, substitusi, teknik, waktu, kematangan, penyajian).
@@ -47,11 +66,12 @@ ${GUARDRAILS}`;
 }
 
 module.exports = async function handler(req, res) {
+  const key = process.env.GEMINI_API_KEY;
+  if (req.method === 'GET') return check(res, key);
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Pakai POST.' });
   }
-  const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(503).json({ error: 'GEMINI_API_KEY belum diatur di Vercel.' });
 
   let body = req.body;
@@ -77,7 +97,7 @@ module.exports = async function handler(req, res) {
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
     const r = await fetch(url, {
       method: 'POST',
@@ -91,9 +111,13 @@ module.exports = async function handler(req, res) {
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
-      console.warn('Gemini error', r.status, data && data.error && data.error.message);
+      const detail = (data && data.error && data.error.message) || '';
+      console.warn('Gemini error', r.status, detail);
       const quota = r.status === 429;
-      return res.status(quota ? 429 : 502).json({ error: quota ? 'Kuota Gemini sedang habis.' : 'Layanan AI gagal menjawab.' });
+      return res.status(quota ? 429 : 502).json({
+        error: quota ? 'Kuota Gemini sedang habis.' : 'Layanan AI gagal menjawab (Gemini ' + r.status + ').',
+        detail: detail.slice(0, 300)
+      });
     }
     const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
     const answer = parts.map((p) => p.text || '').join('').trim();
@@ -101,8 +125,11 @@ module.exports = async function handler(req, res) {
       answer: answer || 'Maaf, aku belum bisa menjawab itu. Coba tanyakan dengan kalimat lain ya.'
     });
   } catch (e) {
-    console.warn('Gemini request failed', e && e.message);
-    return res.status(504).json({ error: 'Koneksi ke layanan AI gagal.' });
+    const why = e && e.name === 'AbortError'
+      ? 'Gemini tidak menjawab dalam ' + TIMEOUT_MS / 1000 + ' detik'
+      : String((e && (e.cause && e.cause.code)) || (e && e.message) || e);
+    console.warn('Gemini request failed:', why);
+    return res.status(504).json({ error: 'Koneksi ke layanan AI gagal (' + why + ').' });
   } finally {
     clearTimeout(timer);
   }
