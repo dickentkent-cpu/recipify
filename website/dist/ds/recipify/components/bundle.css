@@ -1,0 +1,72 @@
+:root { --sp-focus: 0 0 0 3px var(--cream), 0 0 0 5px var(--ink); }
+body { margin: 0; font-family: var(--font-sans); background: var(--cream); color: var(--ink); }
+.sp-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-6); }
+.sp-grid { display: grid; gap: var(--space-4); padding: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.sp-label { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sp-display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: .95; margin: 0; }
+
+/* Button */
+.sp-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-6); border-radius: var(--radius-pill); border: 2px solid transparent; font: 700 12px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; text-decoration: none; }
+.sp-btn:focus-visible { outline: none; box-shadow: var(--sp-focus); }
+.sp-btn-primary { background: var(--orange-600); color: var(--on-orange); }
+.sp-btn-primary:hover { background: var(--orange-700); }
+.sp-btn-ghost { background: transparent; color: var(--ink); padding: 0 var(--space-2); }
+.sp-btn-ghost .sp-btn-ico { width: 24px; height: 24px; border: 2px solid currentColor; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; }
+.sp-btn-outline { background: transparent; color: var(--ink); border-color: var(--ink); }
+.sp-on-orange { background: var(--orange-500); border-radius: var(--radius-lg); }
+.sp-on-orange .sp-btn-outline { color: var(--ink); border-color: var(--ink); background: var(--cream); }
+
+/* Icon button (round arrow) */
+.sp-iconbtn { width: 44px; height: 44px; border-radius: var(--radius-pill); border: 0; background: var(--surface); color: var(--orange-700); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.sp-iconbtn:focus-visible { outline: none; box-shadow: var(--sp-focus); }
+
+/* Chip */
+.sp-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-pill); font: 700 12px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; }
+.sp-chip-orange { background: var(--peach-100); color: var(--orange-700); }
+.sp-chip-pink { background: var(--pink-100); color: var(--pink-700); }
+.sp-chip-solid { background: var(--orange-600); color: var(--on-orange); }
+
+/* Work card */
+.sp-work { position: relative; background: var(--peach-100); border-radius: var(--radius-md); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
+.sp-work.pink { background: var(--pink-100); }
+.sp-work .sp-label { color: var(--ink-muted); }
+.sp-work h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.05; text-transform: uppercase; color: var(--orange-700); margin: var(--space-2) 0 0; }
+.sp-work p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink); font-weight: 500; }
+.sp-work .sp-media { margin-top: var(--space-3); aspect-ratio: 4 / 3; border-radius: var(--radius-sm); background: var(--apricot-300); }
+.sp-work.pink .sp-media { background: var(--pink-400); }
+.sp-work .sp-iconbtn { position: absolute; right: var(--space-6); bottom: var(--space-6); }
+
+/* Stat tile */
+.sp-stat { border-radius: var(--radius-md); padding: var(--space-4) var(--space-6); background: var(--peach-100); color: var(--ink); }
+.sp-stat.pink { background: var(--pink-100); }
+.sp-stat.apricot { background: var(--apricot-300); }
+.sp-stat b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: 1; color: var(--orange-700); }
+.sp-stat.pink b { color: var(--pink-700); }
+.sp-stat.apricot b { color: var(--ink); }
+.sp-stat span { display: block; margin-top: var(--space-2); }
+
+/* Service item */
+.sp-service { display: flex; gap: var(--space-3); align-items: flex-start; }
+.sp-service .sp-ico { flex: none; width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--pink-100); color: var(--pink-700); display: flex; align-items: center; justify-content: center; }
+.sp-service h4 { margin: 0 0 2px; font-size: 15px; line-height: 20px; font-weight: 700; color: var(--ink); }
+.sp-service p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+
+/* Testimonial */
+.sp-quote { background: var(--surface); border-radius: var(--radius-md); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.sp-quote .mark { font-family: var(--font-display); font-size: 40px; line-height: .6; color: var(--orange-500); }
+.sp-quote blockquote { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink); }
+.sp-quote figcaption { display: flex; gap: var(--space-3); align-items: center; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.sp-quote figcaption b { display: block; color: var(--ink); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.sp-avatar { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--apricot-300); flex: none; }
+
+/* Section heading */
+.sp-head { padding: var(--space-6); }
+.sp-head .sp-display { font-size: 96px; line-height: .92; color: var(--orange-600); letter-spacing: -.01em; }
+.sp-head .sp-script { font-family: var(--font-script); font-size: 72px; line-height: 1; color: var(--pink-700); margin-left: var(--space-2); text-transform: none; vertical-align: baseline; }
+.sp-head p { margin: var(--space-4) 0 0; max-width: 420px; font-size: 16px; line-height: 24px; color: var(--ink); }
+
+/* Motion (MotionStates) */
+.sp-btn, .sp-iconbtn { transition: transform 160ms ease-out, background-color 160ms ease-out; }
+.sp-btn:hover, .sp-iconbtn:hover { transform: translateY(-2px); }
+.sp-btn:active, .sp-iconbtn:active { transform: scale(.97); transition-duration: 90ms; }
+@media (prefers-reduced-motion: reduce) { .sp-btn, .sp-iconbtn { transition: none; } .sp-btn:hover, .sp-iconbtn:hover, .sp-btn:active, .sp-iconbtn:active { transform: none; } }

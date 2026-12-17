@@ -11,19 +11,31 @@ Ini salinan file desainnya, supaya tersimpan bersama kode.
 | `canvas.json` | Daftar artboard di canvas |
 | `ds/recipify/` | Token dan CSS komponen dari design system Recipify |
 
+| `standalone/` | Runtime kecil + foto untuk versi mandiri |
+| `dist/` | **Website siap deploy** (hasil export, termasuk data 14.684 resep) |
+
 File `.dc.html` butuh runtime canvas dari Claude, jadi tidak bisa langsung dibuka
-sebagai halaman biasa. Foto makanan dan logo juga masih disimpan sebagai aset di artifact
-(`/_blob/...`).
+sebagai halaman biasa. Versi yang bisa dibuka di browser mana pun ada di `dist/`.
 
-## Data demo
+## Membangun ulang `dist/`
 
-Demo pencarian di website memuat semua 14.684 resep dari `website/data/`. Folder itu
-tidak di-commit (±24 MB) karena bisa dibangun ulang dari dataset:
+Setelah `Main.dc.html` atau dataset berubah:
 
 ```bash
-python scripts/clean_data.py       # kalau data/processed/recipes_clean.csv belum ada
-python scripts/build_web_data.py   # menulis website/data/index.json + 8 file detail-<kategori>.json
+python scripts/clean_data.py        # kalau data/processed/recipes_clean.csv belum ada
+python scripts/export_website.py    # tulis dist/: index.html, runtime.js, img/, ds/, data/
 ```
 
-Script ini memakai `recommender.py`, `title_search.py`, dan `nutrition.py`, jadi skor,
-urutan, dan perkiraan gizi di website sama dengan aplikasi Streamlit.
+`export_website.py` mengubah template canvas jadi JSON yang dirender oleh
+`standalone/runtime.js` (memakai Preact dari CDN), dan menjalankan
+`build_web_data.py` untuk data. Data dihitung dengan `recommender.py`, `title_search.py`,
+dan `nutrition.py`, jadi skor, urutan, dan gizi di website sama dengan aplikasi Streamlit.
+Pakai `--no-data` kalau hanya desainnya yang berubah.
+
+Cek lokal: `python -m http.server 8600 --directory website/dist`, lalu buka http://localhost:8600.
+
+## Deploy ke Vercel
+
+1. Add New → Project → import repo `recipify`.
+2. Framework Preset **Other**, Root Directory **`website/dist`**, Build Command kosong, Output Directory `.`.
+3. Deploy. Setiap push ke branch production akan deploy ulang otomatis.
