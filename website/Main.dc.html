@@ -809,7 +809,7 @@ a{color:var(--orange-700)}a:hover{color:var(--ink)}
       <section class="ck-ai" aria-label="Asisten Masak AI">
         <div class="ck-ai-side">
           <div class="ck-ai-head"><span class="ck-ai-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg></span><div><h3>Asisten Masak AI</h3><p>Bingung di tengah masak? Tanya aja.</p></div></div>
-          <p class="ck-ai-demo"><b>Demo: jawaban contoh.</b> Di aplikasi, jawaban dibuat langsung oleh Gemini berdasarkan resep, langkah aktif, bahanmu, dan perkiraan gizi.</p>
+          <p class="ck-ai-demo"><b>{{cook.aiBold}}</b> {{cook.aiNote}}</p>
           <p class="ck-ai-ctx">{{cook.ctx}}</p>
         </div>
         <div class="ck-ai-chat">
@@ -846,7 +846,7 @@ class Component extends DCLogic {
       nameQuery: 'nasi gorng', engineName: 'nasi gorng',
       heroMode: 'bahan', heroDraft: '', phIdx: 0, subOpen: null, cat: 'semua', lim: 6, full: 'loading', nRecipes: 36, detailTick: 0, cookLoading: null, detailErr: null,
       drawerId: null, drawerTab: 'bahan', servings: 2, servTween: 2,
-      cookId: null, cookStep: 0, cookChecks: {}, bahanOpen: false, chat: [], chatDraft: '', typing: false,
+      cookId: null, cookStep: 0, cookChecks: {}, bahanOpen: false, chat: [], chatDraft: '', typing: false, aiLive: null,
       normInput: '2 siung baput (cincang)', station: 0, alpha: 0.6,
       scrolled: false, active: 'beranda', menuOpen: false, pipePct: 0,
       present: false, statT: 1, seen: {}
@@ -1346,29 +1346,66 @@ class Component extends DCLogic {
     const n = Math.max(0, Math.min(steps.length - 1, this.state.cookStep + d));
     this.setState({ cookStep: n });
   }
+  demoAnswer(q) {
+    const A = this.A(), qs = (A[String(this.state.cookId)] || []).concat(A.any), E = this.E();
+    let best = null, bs = 0;
+    qs.forEach((x) => { const r = E.ratio(q.toLowerCase(), x.q.toLowerCase()); if (r > bs) { bs = r; best = x; } });
+    return best && bs >= 72 ? best.a : A.fallback;
+  }
+  aiPayload(q) {
+    const s = this.state, rc = this.E().recipesById[s.cookId], f = this.fmt.bind(this);
+    const isB = s.mode === 'bahan', rec = this._mRec && this._mRec.rec;
+    const owned = isB && rec ? rec.userMain : [];
+    const hit = isB && rec ? rec.results.find((r) => r.id === rc.id) : null;
+    const n = rc.nutrition;
+    return {
+      question: q,
+      history: s.chat.map((m) => ({ role: m.who === 'user' ? 'user' : 'assistant', content: m.text })),
+      recipe: {
+        title: rc.title, ingredients: rc.ingredients_raw || rc.main, steps: this.stepsOf(s.cookId) || [], step: s.cookStep,
+        mode: isB ? 'bahan' : 'name', owned, missing: hit ? hit.missing : rc.main.filter((m) => owned.indexOf(m) < 0),
+        nutrition: n ? '≈ ' + f(n.total.energi_kkal / n.servings) + ' kkal, ' + f(n.total.protein_g / n.servings, 1) + ' g protein, ' + f(n.total.lemak_g / n.servings, 1) + ' g lemak, ' + f(n.total.karbohidrat_g / n.servings, 1) + ' g karbohidrat' : ''
+      }
+    };
+  }
+  askLive(payload) {
+    // Gemini lewat fungsi server /api/ask (Vercel). API key tidak pernah ada di browser.
+    if (!/^https?:$/.test(location.protocol)) return Promise.reject({ permanent: true });
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tm = setTimeout(() => { if (ctrl) ctrl.abort(); }, 30000);
+    const ever = this.state.aiLive === true;
+    return fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
+      .then((r) => r.json().catch(() => ({})).then((d) => {
+        if (r.ok && d.answer) return d.answer;
+        // 429/500/502/504 = gangguan sementara; status lain (404, 405, 501, 503 key belum diatur) = tidak ada server AI di sini → mode demo
+        throw { permanent: [429, 500, 502, 504].indexOf(r.status) < 0, msg: d.error };
+      }), (e) => { throw { permanent: !ever, msg: 'Koneksi ke layanan AI gagal.' }; })
+      .finally(() => clearTimeout(tm));
+  }
   ask(q) {
     if (!q || !q.trim() || this.state.typing) return;
-    const A = this.A(), id = String(this.state.cookId);
-    const qs = (A[id] || []).concat(A.any);
-    const E = this.E();
-    let best = null, bs = 0;
-    qs.forEach((x) => { const r = E.ratio(q.trim().toLowerCase(), x.q.toLowerCase()); if (r > bs) { bs = r; best = x; } });
-    const ans = best && bs >= 72 ? best.a : A.fallback;
-    const chat = this.state.chat.concat([{ who: 'user', text: q.trim() }]);
-    this.setState({ chat, chatDraft: '', typing: true });
+    q = q.trim();
+    const cookId = this.state.cookId, t0 = Date.now();
+    const payload = this.aiPayload(q);
+    this.setState({ chat: this.state.chat.concat([{ who: 'user', text: q }]), chatDraft: '', typing: true });
     clearInterval(this._typeT);
-    setTimeout(() => {
-      if (this.state.cookId == null) return;
-      if (this.reduced()) { this.setState({ typing: false, chat: this.state.chat.concat([{ who: 'ai', text: ans, shown: ans.length }]) }); return; }
-      this.setState({ typing: false, chat: this.state.chat.concat([{ who: 'ai', text: ans, shown: 0 }]) });
-      this._typeT = setInterval(() => {
-        const c = this.state.chat.slice(), last = Object.assign({}, c[c.length - 1]);
-        last.shown = Math.min(last.text.length, last.shown + 4);
-        c[c.length - 1] = last;
-        this.setState({ chat: c });
-        if (last.shown >= last.text.length) clearInterval(this._typeT);
-      }, 22);
-    }, 650);
+    const live = this.state.aiLive === false ? Promise.reject({ permanent: true }) : this.askLive(payload);
+    live.then((a) => { this.setState({ aiLive: true }); return a; }, (e) => {
+      if (e && e.permanent) { if (this.state.aiLive !== false) this.setState({ aiLive: false }); return this.demoAnswer(q); }
+      return 'Maaf, Asisten AI sedang tidak tersedia. ' + ((e && e.msg) ? e.msg + ' ' : '') + 'Kamu tetap bisa lanjut memasak dengan mengikuti langkahnya ya. 🙏';
+    }).then((ans) => setTimeout(() => this.showAnswer(cookId, ans), Math.max(0, 650 - (Date.now() - t0))));
+  }
+  showAnswer(cookId, ans) {
+    if (this.state.cookId !== cookId) { this.setState({ typing: false }); return; }
+    if (this.reduced()) { this.setState({ typing: false, chat: this.state.chat.concat([{ who: 'ai', text: ans, shown: ans.length }]) }); return; }
+    this.setState({ typing: false, chat: this.state.chat.concat([{ who: 'ai', text: ans, shown: 0 }]) });
+    this._typeT = setInterval(() => {
+      const c = this.state.chat.slice(), last = Object.assign({}, c[c.length - 1]);
+      last.shown = Math.min(last.text.length, last.shown + 4);
+      c[c.length - 1] = last;
+      this.setState({ chat: c });
+      if (last.shown >= last.text.length) clearInterval(this._typeT);
+    }, 22);
   }
 
   rootKey(e) {
@@ -1586,7 +1623,9 @@ class Component extends DCLogic {
         quick: qs.map((q) => ({ q: q.q, ask: () => this.ask(q.q) })),
         chat: s.chat.map((m) => ({ user: m.who === 'user', ai: m.who === 'ai', text: m.who === 'ai' ? m.text.slice(0, m.shown) : m.text })),
         hasChat: s.chat.length > 0, typing: s.typing,
-        ctx: 'Konteks yang dikirim ke AI: ' + rc.title + ' · langkah ' + (s.cookStep + 1) + '/' + steps.length + ' · bahanmu: ' + (userMain.length ? userMain.join(', ') : '—') + ' · gizi ≈ ' + f(rc.nutrition.total.energi_kkal / rc.nutrition.servings) + ' kkal/porsi',
+        ctx: 'Yang dikirim ke AI: ' + rc.title + ' · langkah ' + (s.cookStep + 1) + '/' + steps.length + ' · bahanmu: ' + (userMain.length ? userMain.join(', ') : '—') + ' · gizi ≈ ' + f(rc.nutrition.total.energi_kkal / rc.nutrition.servings) + ' kkal/porsi',
+        aiBold: s.aiLive === false ? 'Demo: jawaban contoh.' : (s.aiLive ? 'Dijawab Gemini.' : 'Ditenagai Gemini.'),
+        aiNote: s.aiLive === false ? 'Asisten AI belum tersambung di sini, jadi jawabannya diambil dari contoh. Versi online menjawab langsung pakai Gemini.' : 'Jawaban dibuat berdasarkan resep, langkah aktif, bahanmu, dan perkiraan gizi. Tetap cek kematangan masakanmu ya.',
         draft: s.chatDraft
       };
     }
