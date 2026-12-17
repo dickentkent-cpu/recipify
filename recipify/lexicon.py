@@ -133,6 +133,17 @@ EXACT_SYNONYMS: dict[str, str] = {
 # Jenis kecap yang sudah spesifik (kata "kecap" lain dianggap kecap manis).
 KECAP_TYPES: set[str] = {"manis", "asin", "ikan", "inggris", "asam"}
 
+# Sinonim/slang untuk pencarian NAMA masakan (dipakai pada judul resep & query user).
+TITLE_SYNONYMS: dict[str, str] = {
+    "nasgor": "nasi goreng", "nasi gr": "nasi goreng", "migor": "mie goreng",
+    "mi": "mie", "bakmi": "bakmie", "telor": "telur", "cabe": "cabai", "sereh": "serai",
+    "krispy": "krispi", "crispy": "krispi", "kriuk": "krispi", "kare": "kari", "curry": "kari",
+    "sambel": "sambal", "rica rica": "rica", "ricarica": "rica", "bombai": "bombay",
+    "tumis": "oseng", "osengan": "oseng", "tumisan": "oseng", "sop": "sup", "soup": "sup",
+    "egg": "telur", "chicken": "ayam", "beef": "sapi", "shrimp": "udang", "prawn": "udang",
+    "fried rice": "nasi goreng", "gule": "gulai", "bergedel": "perkedel", "pergedel": "perkedel",
+}
+
 # Bahan yang dianggap selalu tersedia & tidak dihitung dalam skor.
 PANTRY_STAPLES: set[str] = {
     "garam", "gula", "air", "minyak goreng", "minyak", "merica", "lada", "penyedap",

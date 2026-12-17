@@ -19,6 +19,7 @@ MODELS_DIR: Path = ROOT_DIR / "models"
 INDEX_PATH: Path = MODELS_DIR / "tfidf_index.joblib"
 DOCS_DIR: Path = ROOT_DIR / "docs"
 EVALUATION_RESULTS_PATH: Path = DOCS_DIR / "evaluation_results.txt"
+NUTRITION_DATA_PATH: Path = ROOT_DIR / "data" / "nutrition" / "tkpi_nutrients.csv"
 
 COOKPAD_BASE_URL: str = "https://cookpad.com"
 
@@ -33,6 +34,11 @@ MAX_RAW_ITEM_WORDS: int = 10   # baris bahan > 10 kata dianggap kalimat catatan 
 MIN_INGREDIENTS: int = 3      # resep dengan bahan valid < 3 dibuang
 MIN_STEPS: int = 2            # resep dengan langkah < 2 dibuang
 MIN_MAIN_INGREDIENTS: int = 3  # resep dengan < 3 bahan utama (di luar pantry) tidak direkomendasikan
+
+# --- Pencarian berdasarkan nama masakan ---
+TITLE_CHAR_WEIGHT: float = 0.7   # bobot Cosine TF-IDF karakter n-gram (tahan typo)
+TITLE_WORD_WEIGHT: float = 0.3   # bobot Word Coverage (kata query yang ada di judul, toleran typo)
+TITLE_MIN_SCORE: float = 0.35    # skor di bawah ini dianggap tidak mirip (tidak ditampilkan)
 
 # --- LLM ---
 if load_dotenv is not None:

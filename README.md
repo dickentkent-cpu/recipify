@@ -1,6 +1,6 @@
 # 🍳 Recipify
 
-Aplikasi rekomendasi resep masakan Indonesia berbasis AI. Pengguna cukup mengetik bahan yang dimiliki, lalu Recipify menampilkan resep yang paling cocok. Setiap resep dilengkapi **skor kecocokan**, **bahan yang kurang**, **saran pengganti**, **Cook Mode** langkah demi langkah, dan **Asisten Masak AI** yang bisa diajak chat.
+Aplikasi rekomendasi resep masakan Indonesia berbasis AI. Pengguna bisa mencari resep dengan dua cara: mengetik **bahan yang dimiliki**, atau mengetik **nama masakan** (tahan typo & slang, misalnya `nasgor` atau `nasi gorng`). Setiap resep dilengkapi **skor kecocokan**, **bahan yang kurang**, **saran pengganti**, **perkiraan gizi per porsi** (dari Tabel Komposisi Pangan Indonesia, Kemenkes), **Cook Mode** langkah demi langkah, dan **Asisten Masak AI** yang bisa diajak chat.
 
 Project AOL mata kuliah Artificial Intelligence. Konteks lengkap project ada di [RECIPIFY_CONTEXT.md](RECIPIFY_CONTEXT.md).
 
@@ -26,6 +26,8 @@ streamlit run app.py
 
 Aplikasi akan terbuka di `http://localhost:8501`. Kalau langkah 3 dilewati, aplikasi tetap menjalankan cleaning secara otomatis saat pertama dibuka (sekitar beberapa detik).
 
+Data gizi (`data/nutrition/tkpi_nutrients.csv`) sudah ikut di repo. Script `python scripts/fetch_tkpi.py` hanya perlu dijalankan kalau kamus `TKPI_CODES` di `recipify/nutrition_lexicon.py` ditambah; script hanya mengambil kode yang belum ada dari [panganku.org](https://www.panganku.org).
+
 ### Mengaktifkan Asisten Masak AI (opsional)
 
 1. Buat API key gratis di [Google AI Studio](https://aistudio.google.com/apikey).
@@ -37,8 +39,11 @@ Tanpa API key, semua fitur tetap berjalan. Hanya chat yang menampilkan pesan "As
 ### Evaluasi
 
 ```bash
-python scripts/evaluate.py        # Precision@10, Recall@10, Hit Rate@10 -> docs/evaluation_results.txt
+python scripts/evaluate.py               # rekomendasi dari bahan: Precision@10, Recall@10, Hit Rate@10
+python scripts/evaluate_title_search.py  # cari nama masakan: Precision@10, MRR, Hit Rate vs baseline
 ```
+
+Hasil disimpan di `docs/evaluation_results.txt` dan `docs/evaluation_title_search.txt`.
 
 ## Cara Kerja
 
@@ -53,7 +58,32 @@ Input bahan -> Normalisasi (NLP) -> TF-IDF -> Cosine + Coverage -> Top-10 -> Coo
    - *Cosine* = kemiripan vektor TF-IDF bahan user dengan bahan resep
    - Garam, gula, air, minyak, merica, dan penyedap dianggap selalu ada.
    - Resep dengan kurang dari 3 bahan utama (mis. telur rebus) tidak direkomendasikan.
-4. **Asisten Masak (LLM Gemini)**: prompt berisi resep aktif, langkah saat ini, bahan user, dan 10 chat terakhir (grounding), plus guardrails (hanya topik memasak, utamakan keamanan pangan).
+4. **Asisten Masak (LLM Gemini)**: prompt berisi resep aktif, langkah saat ini, bahan user, perkiraan gizi, dan 10 chat terakhir (grounding), plus guardrails (hanya topik memasak, utamakan keamanan pangan).
+
+### Cari dari nama masakan
+
+```
+Query -> Normalisasi + kamus slang -> TF-IDF karakter n-gram -> Cosine + Word Coverage -> Top-10
+```
+
+- **Normalisasi**: lowercase, buang emoji/angka, slang (`nasgor` → `nasi goreng`, `telor` → `telur`, `sop` → `sup`).
+- **TF-IDF karakter n-gram** (3–5 huruf): judul dipecah per potongan huruf, jadi typo seperti `nasi gorng` tetap mirip dengan `nasi goreng`.
+- **Skor**: `0.7 × Cosine + 0.3 × Word Coverage`. Word Coverage adalah porsi kata query yang ada di judul (sama persis, atau typo dengan Levenshtein ratio ≥ 85). Skor < 0.35 tidak ditampilkan. Hasil yang hampir seri diurutkan berdasarkan jumlah Loves.
+- **Evaluasi** (20 query: normal, slang, typo): Hit Rate@10 100%. Pencarian teks biasa (baseline) hanya 20% untuk query typo.
+
+### Perkiraan gizi per resep
+
+```
+Baris bahan -> jumlah + satuan -> gram -> kode TKPI -> gizi per 100 g x gram -> / jumlah porsi
+```
+
+1. **Parsing takaran**: `1 1/2 sdm kecap`, `1/2 kg ayam`, `3 btr telur`, `secukupnya garam`. Pecahan diubah ke desimal, singkatan satuan dibakukan (`bks` → `bungkus`).
+2. **Konversi ke gram**: kamus satuan umum (sdm = 12 g) dan berat khas per bahan (1 butir telur = 55 g, 1 potong ayam = 100 g). Minyak untuk menggoreng dihitung maksimal 20 g yang terserap.
+3. **Pencocokan TKPI**: 175 bahan TKPI Kemenkes (diambil dari panganku.org) dipetakan ke nama bahan hasil normalisasi. Rata-rata 92% bahan per resep ditemukan.
+4. **Porsi**: dataset tidak mencantumkan porsi, jadi diperkirakan dari total berat bahan padat (±150 g per porsi, 1–8 porsi). Pengguna bisa mengubahnya.
+5. **Hasil**: energi, protein, lemak, karbohidrat, dan serat (plus % Acuan Label Gizi BPOM), juga kalsium, zat besi, dan natrium, serta **tingkat keyakinan** (tinggi/sedang/rendah) berdasarkan banyaknya bahan yang ketemu dan takaran yang jelas.
+
+Ini **perkiraan**, bukan angka laboratorium. Resep Cookpad sering menulis "secukupnya", dan nilai TKPI adalah bahan mentah.
 
 ## Struktur Project
 
@@ -65,10 +95,15 @@ Input bahan -> Normalisasi (NLP) -> TF-IDF -> Cosine + Coverage -> Top-10 -> Coo
 │   ├── preprocessing.py    # normalisasi bahan & input user
 │   ├── dataset.py          # load & cleaning dataset
 │   ├── recommender.py      # TF-IDF + cosine + coverage
+│   ├── title_search.py     # cari nama masakan: TF-IDF karakter n-gram + word coverage
+│   ├── nutrition.py        # parsing takaran -> gram -> gizi TKPI per porsi
+│   ├── nutrition_lexicon.py# kamus bahan -> kode TKPI, berat per satuan
 │   ├── substitutions.py    # aturan substitusi bahan
 │   └── assistant.py        # prompt builder + call_llm + guardrails
-├── scripts/                # clean_data.py, build_index.py, evaluate.py
+├── scripts/                # clean_data.py, build_index.py, evaluate.py,
+│                           # evaluate_title_search.py, fetch_tkpi.py
 ├── data/raw/               # 8 CSV asli Kaggle (jangan diubah)
+├── data/nutrition/         # tkpi_nutrients.csv (gizi per 100 g dari TKPI)
 ├── docs/                   # hasil evaluasi
 ├── .streamlit/config.toml  # tema warna
 ├── requirements.txt
@@ -77,4 +112,5 @@ Input bahan -> Normalisasi (NLP) -> TF-IDF -> Cosine + Coverage -> Top-10 -> Coo
 
 ## Dataset
 
-[Indonesian Food Recipes](https://www.kaggle.com/datasets/canggih/indonesian-food-recipes) oleh Canggih P Wibowo (scraping Cookpad Indonesia), 8 kategori dengan total 15.641 resep.
+- **Resep**: [Indonesian Food Recipes](https://www.kaggle.com/datasets/canggih/indonesian-food-recipes) oleh Canggih P Wibowo (scraping Cookpad Indonesia), 8 kategori dengan total 15.641 resep.
+- **Gizi**: [Tabel Komposisi Pangan Indonesia (TKPI)](https://www.panganku.org), Kementerian Kesehatan RI. Nilai per 100 g bahan yang dapat dimakan, 175 bahan dipakai.

@@ -1,0 +1,43 @@
+HASIL EVALUASI PENCARIAN NAMA MASAKAN RECIPIFY
+Dibuat      : 2026-12-17 09:41
+Jumlah resep: 14,684
+K           : 10
+Skor        : 0.7 x Cosine(char n-gram) + 0.3 x Word Coverage
+
+Definisi:
+- Precision@K : resep relevan di Top-K / K
+- MRR         : rata-rata 1 / peringkat resep relevan pertama
+- Hit Rate@K  : persentase query dengan minimal 1 resep relevan di Top-K
+
+Pembanding (baseline): pencarian teks biasa, judul harus mengandung query persis.
+
+No  Query               Jenis      P@K    RR  Base P@K  Teratas (Recipify)
+------------------------------------------------------------------------------------------
+1   nasi goreng         normal    1.00  1.00      1.00  Nasi goreng
+2   ayam geprek         normal    1.00  1.00      1.00  Ayam geprek
+3   opor ayam           normal    1.00  1.00      1.00  Opor ayam
+4   rendang sapi        normal    1.00  1.00      1.00  Rendang Sapi
+5   sate kambing        normal    1.00  1.00      1.00  Sate Kambing
+6   perkedel tahu       normal    1.00  1.00      1.00  Perkedel tahu
+7   udang saus padang   normal    1.00  1.00      1.00  Udang saus padang
+8   tempe mendoan       normal    1.00  1.00      1.00  Tempe Mendoan
+9   pepes ikan          normal    1.00  1.00      1.00  Pepes Ikan Mas
+10  semur daging        normal    1.00  1.00      1.00  Semur Daging Sapi
+11  nasgor              slang     1.00  1.00      1.00  Nasi goreng
+12  telor balado        slang     1.00  1.00      1.00  Telur Balado
+13  sop ayam            slang     1.00  1.00      1.00  Sup Ayam
+14  tumis kangkung      slang     1.00  1.00      1.00  Tumis Kangkung Ayam
+15  tahu crispy         slang     1.00  1.00      1.00  Tahu crispy
+16  nasi gorng          typo      1.00  1.00      0.00  Nasi goreng
+17  ayam gepre          typo      1.00  1.00      1.00  Ayam geprek
+18  rendng              typo      1.00  1.00      0.00  Rendang Ayam
+19  perkdel kentang     typo      1.00  1.00      0.00  Pergedel Kentang Udang
+20  udang asam manus    typo      1.00  1.00      0.00  Udang Asam Manis
+------------------------------------------------------------------------------------------
+
+               ---- Recipify ----     ---- Baseline ----
+Jenis      n    P@K   MRR   Hit       P@K   MRR   Hit
+normal    10   1.00  1.00  100%      1.00  1.00  100%
+slang      5   1.00  1.00  100%      1.00  1.00  100%
+typo       5   1.00  1.00  100%      0.20  0.20   20%
+SEMUA     20   1.00  1.00  100%      0.80  0.80   80%
