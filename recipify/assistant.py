@@ -30,8 +30,16 @@ def build_system_prompt(recipe: dict, current_step: int, user_ingredients: list[
     step_lines = "\n".join(f"{i + 1}. {step}" for i, step in enumerate(steps))
     ingredient_lines = "\n".join(f"- {item}" for item in recipe.get("ingredients_raw", []))
     current = steps[current_step] if 0 <= current_step < len(steps) else "-"
-    missing = ", ".join(recipe.get("missing", [])) or "tidak ada"
+    if recipe.get("mode") == "name":  # dicari dari nama masakan: bahan user tidak diketahui
+        missing = "tidak diketahui (user mencari resep berdasarkan nama masakan)"
+    else:
+        missing = ", ".join(recipe.get("missing", [])) or "tidak ada"
     owned = ", ".join(user_ingredients) or "-"
+    nutrition = recipe.get("nutrition_summary")
+    nutrition_line = (
+        f"\nPERKIRAAN GIZI PER PORSI (estimasi dari TKPI Kemenkes, bukan angka pasti): {nutrition}\n"
+        if nutrition else ""
+    )
 
     return f"""Kamu adalah "Asisten Masak Recipify", asisten memasak yang membantu mahasiswa/anak kos.
 
@@ -48,7 +56,7 @@ ISI LANGKAH SAAT INI: {current}
 
 BAHAN YANG DIMILIKI USER: {owned}
 BAHAN YANG BELUM DIMILIKI USER: {missing}
-
+{nutrition_line}
 {GUARDRAILS}"""
 
 

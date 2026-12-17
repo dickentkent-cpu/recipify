@@ -1,0 +1,83 @@
+HASIL EVALUASI REKOMENDASI RECIPIFY
+Dibuat      : 2026-12-17 09:41
+Jumlah resep: 14,684
+K           : 10
+Skor        : Final = 0.6 x Coverage + 0.4 x Cosine
+
+Definisi:
+- Relevan     : judul resep mengandung semua kata dari salah satu keyword test case
+- Precision@10: jumlah resep relevan di Top-10 / 10
+- Recall@10   : jumlah resep relevan di Top-10 / total resep relevan di dataset
+- Hit Rate@10 : persentase test case yang punya minimal 1 resep relevan di Top-10
+
+No  Input                                         Hits  Relevan    P@K     R@K
+------------------------------------------------------------------------------
+1   telur, nasi, kecap, bawang putih                 7      197   0.70   0.036
+2   tempe, kecap, cabai                              8      562   0.80   0.014
+3   udang, bawang putih, mentega                     7       81   0.70   0.086
+4   tahu, telur, daun bawang                         3      290   0.30   0.010
+5   ayam, kecap, bawang putih, bawang merah          5      160   0.50   0.031
+6   daging sapi, kecap, bawang merah, pala           2      221   0.20   0.009
+7   ayam, santan, kunyit, serai                      3      489   0.30   0.006
+8   daging kambing, kecap, bawang merah, merica      5      803   0.50   0.006
+9   ikan, kunyit, cabai, tomat, bawang merah         0      317   0.00   0.000
+10  tahu, tepung terigu, bawang putih                3       92   0.30   0.033
+------------------------------------------------------------------------------
+Rata-rata Precision@10: 0.430
+Rata-rata Recall@10   : 0.023
+Hit Rate@10           : 90%
+
+Catatan: Recall@K wajar bernilai kecil karena satu jenis masakan bisa punya ratusan
+resep relevan di dataset, sedangkan sistem hanya menampilkan 10 resep.
+
+Detail per test case (bahan terbaca -> 3 rekomendasi teratas):
+1. telur, nasi, kecap, bawang putih  ->  telur, nasi, kecap manis, bawang putih
+   keyword relevan: nasi goreng, nasgor, nas gor, fried rice
+   - Nasi Goreng Kecap & daging goreng
+   - Thai Sun Egg (inspired from Webtoon Lazy Cooking)
+   - Nas gor bing (nasi goreng kambing)
+2. tempe, kecap, cabai  ->  tempe, kecap manis, cabai
+   keyword relevan: orek tempe, tempe kecap, oseng tempe, tumis tempe
+   - Tumis tempe pedas manis ala anak kost 😆
+   - Orek tempe kuah sederhana
+   - Orek tempe basah
+3. udang, bawang putih, mentega  ->  udang, bawang putih, mentega
+   keyword relevan: udang mentega, butter prawn, garlic prawn, udang bawang putih
+   - Butter Garlic Prawn (Udang saus mentega) Non MSG
+   - Udang goreng mentega sederhana
+   - Udang goreng mentega
+4. tahu, telur, daun bawang  ->  tahu, telur, daun bawang
+   keyword relevan: tahu telur
+   - Perkedel Tahu Praktis
+   - Omelet tahu
+   - Dadar Tahu Telur
+5. ayam, kecap, bawang putih, bawang merah  ->  ayam, kecap manis, bawang putih, bawang merah
+   keyword relevan: ayam kecap, semur ayam
+   - Ayam kecap
+   - Ayam kecap
+   - Semur Ayam Bumbu Merah
+6. daging sapi, kecap, bawang merah, pala  ->  daging sapi, kecap manis, bawang merah, pala
+   keyword relevan: semur
+   - Semur Daging Sapi a la Ibu
+   - Sapi Kecap
+   - Daging sapi kentang kecap
+7. ayam, santan, kunyit, serai  ->  ayam, santan, kunyit, serai
+   keyword relevan: opor, kari, kare, gulai
+   - Ayam Goreng Rumahan + tips
+   - Ayam goreng tanpa ungkep
+   - AYAM ungkep
+8. daging kambing, kecap, bawang merah, merica  ->  daging kambing, kecap manis, bawang merah, merica
+   keyword relevan: sate, tongseng
+   - Sate kambing teflon
+   - Kambing goreng kecap
+   - Sate Kambing
+9. ikan, kunyit, cabai, tomat, bawang merah  ->  ikan, kunyit, cabai, tomat, bawang merah
+   keyword relevan: kuning, pesmol, woku
+   - Ikan tahu cabe hijau
+   - Sambel tomat + telur rebus
+   - Balado Tongkol
+10. tahu, tepung terigu, bawang putih  ->  tahu, tepung terigu, bawang putih
+   keyword relevan: tahu crispy, tahu krispi, tahu goreng tepung, tahu tepung, tahu walik
+   - Bola Bola Tahu
+   - Pentol tahu
+   - Tahu walik
