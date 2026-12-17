@@ -3,7 +3,14 @@
 // API key TIDAK pernah dikirim ke browser: disimpan di Vercel sebagai
 // Environment Variable GEMINI_API_KEY. Prompt-nya mengikuti recipify/assistant.py.
 
-const DEFAULT_MODEL = 'gemini-3.6-flash';
+// Urutan model: yang pertama dicoba dulu; kalau sedang ramai (503/429), error, atau lambat,
+// otomatis pindah ke model berikutnya. Bisa diganti lewat env GEMINI_MODEL (pisahkan dengan koma).
+const DEFAULT_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite'];
+const modelList = () => {
+  const env = String(process.env.GEMINI_MODEL || '').split(',').map((s) => s.trim()).filter(Boolean);
+  return env.length ? env : DEFAULT_MODELS;
+};
+const PER_MODEL_MS = 15000;
 const HISTORY_LIMIT = 10;
 const MAX_QUESTION = 500;
 const MAX_FIELD = 4000;
@@ -12,8 +19,8 @@ const TIMEOUT_MS = 50000;
 // GET /api/ask → cek konfigurasi tanpa membocorkan key: ada key?, model apa?, versi Node,
 // dan apakah Google menerima key + nama model ini.
 async function check(res, key, test) {
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const out = { keySet: !!key, model, node: process.version, fetch: typeof fetch === 'function' };
+  const models = modelList(), model = models[0];
+  const out = { keySet: !!key, models, node: process.version, fetch: typeof fetch === 'function' };
   if (key && out.fetch) {
     try {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model), { headers: { 'x-goog-api-key': key } });
@@ -23,7 +30,7 @@ async function check(res, key, test) {
       out.gemini = 'Gagal menghubungi Gemini: ' + String((e.cause && e.cause.code) || e.message || e);
     }
   }
-  if (test && key && out.fetch) out.tesKecepatan = await speedTest(key, model);
+  if (test && key && out.fetch) out.tesKecepatan = await speedTest(key, models);
   res.setHeader('Cache-Control', 'no-store');
   return res.status(200).json(out);
 }
@@ -56,19 +63,18 @@ async function generate(key, model, payload, timeoutMs) {
 }
 
 // GET /api/ask?test=1 → ukur lama Gemini menjawab pertanyaan kecil, dengan dan tanpa "berpikir".
-async function speedTest(key, model) {
-  const base = { contents: [{ role: 'user', parts: [{ text: 'Jawab satu kalimat: perlukah tempe digoreng sebelum ditumis?' }] }], generationConfig: { maxOutputTokens: 800 } };
-  const run = async (label, payload) => {
+async function speedTest(key, models) {
+  const base = withLowThinking({ contents: [{ role: 'user', parts: [{ text: 'Jawab satu kalimat: perlukah tempe digoreng sebelum ditumis?' }] }], generationConfig: { maxOutputTokens: 800 } });
+  return Promise.all(models.map(async (model) => {
     const t0 = Date.now();
     try {
-      const r = await generate(key, model, payload, 25000);
-      const u = (r.data && r.data.usageMetadata) || {};
-      return { label, status: r.status, detik: +(r.ms / 1000).toFixed(1), tokenBerpikir: u.thoughtsTokenCount || 0, jawaban: r.ok ? textOf(r.data).slice(0, 120) : errMsg(r.data).slice(0, 200) };
+      let r = await generate(key, model, base, PER_MODEL_MS);
+      if (r.status === 400 && /thinking/i.test(errMsg(r.data))) r = await generate(key, model, { contents: base.contents, generationConfig: { maxOutputTokens: 800 } }, PER_MODEL_MS);
+      return { model, status: r.status, detik: +((Date.now() - t0) / 1000).toFixed(1), jawaban: r.ok ? textOf(r.data).slice(0, 120) : errMsg(r.data).slice(0, 160) };
     } catch (e) {
-      return { label, gagal: whyFailed(e, 25000), detik: +((Date.now() - t0) / 1000).toFixed(1) };
+      return { model, gagal: whyFailed(e, PER_MODEL_MS), detik: +((Date.now() - t0) / 1000).toFixed(1) };
     }
-  };
-  return Promise.all([run('default', base), run('thinkingLevel low', withLowThinking(base))]);
+  }));
 }
 
 const GUARDRAILS = `ATURAN:
@@ -138,33 +144,42 @@ module.exports = async function handler(req, res) {
     .map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] }))
     .concat([{ role: 'user', parts: [{ text: question }] }]);
 
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
   const base = {
     systemInstruction: { parts: [{ text: buildSystemPrompt(recipe) }] },
     contents,
     generationConfig: { temperature: 0.4, maxOutputTokens: 800 }
   };
-  try {
-    // Jawaban kita pendek, jadi minta Gemini tidak "berpikir" lama. Kalau model ini tidak
-    // mengenal pengaturan itu (400), ulangi tanpa pengaturan tersebut.
-    let r = await generate(key, model, withLowThinking(base), TIMEOUT_MS);
-    if (r.status === 400 && /thinking/i.test(errMsg(r.data))) r = await generate(key, model, base, TIMEOUT_MS);
-    console.log('Gemini', r.status, r.ms + 'ms', JSON.stringify((r.data && r.data.usageMetadata) || {}));
-    if (!r.ok) {
-      const detail = errMsg(r.data);
-      console.warn('Gemini error', r.status, detail);
-      const quota = r.status === 429;
-      return res.status(quota ? 429 : 502).json({
-        error: quota ? 'Kuota Gemini sedang habis.' : 'Layanan AI gagal menjawab (Gemini ' + r.status + ').',
-        detail: detail.slice(0, 300)
-      });
+  const started = Date.now();
+  let last = null;
+  for (const model of modelList()) {
+    const left = TIMEOUT_MS - (Date.now() - started);
+    if (left < 3000) break;
+    const limit = Math.min(PER_MODEL_MS, left);
+    try {
+      // Jawaban kita pendek, jadi minta Gemini tidak "berpikir" lama. Kalau model ini tidak
+      // mengenal pengaturan itu (400), ulangi tanpa pengaturan tersebut.
+      let r = await generate(key, model, withLowThinking(base), limit);
+      if (r.status === 400 && /thinking/i.test(errMsg(r.data))) r = await generate(key, model, base, limit);
+      console.log('Gemini', model, r.status, r.ms + 'ms', JSON.stringify((r.data && r.data.usageMetadata) || {}));
+      if (r.ok) {
+        return res.status(200).json({
+          answer: textOf(r.data) || 'Maaf, aku belum bisa menjawab itu. Coba tanyakan dengan kalimat lain ya.',
+          model
+        });
+      }
+      last = { status: r.status, detail: errMsg(r.data) };
+      console.warn('Gemini error', model, r.status, last.detail);
+      // 400/401/403 = masalah key atau permintaan: model lain juga akan gagal
+      if ([400, 401, 403].indexOf(r.status) >= 0) break;
+    } catch (e) {
+      last = { status: 504, detail: whyFailed(e, limit) };
+      console.warn('Gemini request failed', model, last.detail);
     }
-    return res.status(200).json({
-      answer: textOf(r.data) || 'Maaf, aku belum bisa menjawab itu. Coba tanyakan dengan kalimat lain ya.'
-    });
-  } catch (e) {
-    const why = whyFailed(e, TIMEOUT_MS);
-    console.warn('Gemini request failed:', why);
-    return res.status(504).json({ error: 'Koneksi ke layanan AI gagal (' + why + ').' });
   }
+  const quota = last && last.status === 429;
+  return res.status(quota ? 429 : (last && last.status === 504 ? 504 : 502)).json({
+    error: quota ? 'Kuota Gemini sedang habis.'
+      : 'Layanan AI gagal menjawab' + (last ? ' (' + (last.status === 504 ? last.detail : 'Gemini ' + last.status) + ')' : '') + '.',
+    detail: last ? String(last.detail).slice(0, 300) : ''
+  });
 };
