@@ -11,7 +11,7 @@ Ini salinan file desainnya, supaya tersimpan bersama kode.
 | `canvas.json` | Daftar artboard di canvas |
 | `ds/recipify/` | Token dan CSS komponen dari design system Recipify |
 
-| `standalone/` | Runtime kecil + foto untuk versi mandiri |
+| `standalone/` | Runtime kecil, mesin asisten (`assistant.js`), dan foto untuk versi mandiri |
 | `dist/` | **Website siap deploy** (hasil export, termasuk data 14.684 resep) |
 
 File `.dc.html` butuh runtime canvas dari Claude, jadi tidak bisa langsung dibuka
@@ -23,7 +23,7 @@ Setelah `Main.dc.html` atau dataset berubah:
 
 ```bash
 python scripts/clean_data.py        # kalau data/processed/recipes_clean.csv belum ada
-python scripts/export_website.py    # tulis dist/: index.html, runtime.js, img/, ds/, data/
+python scripts/export_website.py    # tulis dist/: index.html, runtime.js, assistant.js, img/, ds/, data/
 ```
 
 `export_website.py` mengubah template canvas jadi JSON yang dirender oleh
@@ -36,6 +36,29 @@ Cek lokal: `python -m http.server 8600 --directory website/dist`, lalu buka http
 
 ## Deploy ke Vercel
 
-1. Add New → Project → import repo `recipify`.
-2. Framework Preset **Other**, Root Directory **`website/dist`**, Build Command kosong, Output Directory `.`.
-3. Deploy. Setiap push ke branch production akan deploy ulang otomatis.
+Pengaturan build sudah ada di `vercel.json` (root repo): tanpa install/build, output `website/dist`.
+Websitenya statis, jadi tidak perlu API key atau environment variable.
+
+1. Add New → Project → import repo `recipify`. Root Directory biarkan `./`.
+2. Deploy.
+
+## Asisten Masak
+
+Asisten di Cook Mode berjalan di browser lewat `standalone/assistant.js`, tanpa API eksternal:
+
+1. Kalimat dibakukan (bahasa gaul, salah ketik) dan nama bahan dikenali.
+2. Kalimat dibandingkan dengan contoh pertanyaan 21 maksud memakai TF-IDF dan cosine similarity,
+   dibantu beberapa aturan kata kunci.
+3. Jawaban disusun dari resep aktif, data gizi, aturan bahan pengganti, dan catatan memasak.
+   Kalau kemiripannya di bawah 0,42, asisten mengaku belum bisa menjawab.
+
+Kalau ada kalimat yang belum dikenali, tambahkan contohnya ke `INTENTS`, lalu uji (butuh Node.js):
+
+```bash
+node scripts/evaluate_assistant.js               # set latihan dan percakapan lanjutan
+node scripts/evaluate_assistant.js uji -v        # set uji, tampilkan semua jawaban
+node scripts/evaluate_assistant.js semua-resep   # cek jawaban di 14.684 resep
+```
+
+Skor set uji saat pertama dijalankan: 51/63 (81%). Kesalahannya sudah diperbaiki setelah itu,
+jadi pakai pertanyaan baru kalau mau mengukur lagi.

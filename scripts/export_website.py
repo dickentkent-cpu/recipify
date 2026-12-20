@@ -7,6 +7,7 @@ Jalankan dari root repo:
 Hasilnya bisa langsung di-deploy ke hosting statis (Vercel, Netlify, GitHub Pages):
   website/dist/index.html    halaman, template, dan script komponen
   website/dist/runtime.js    runtime kecil pengganti runtime canvas (pakai Preact)
+  website/dist/assistant.js  asisten masak (jalan di browser, tanpa API eksternal)
   website/dist/img/          foto makanan & logo
   website/dist/ds/           CSS design system
   website/dist/data/         data 14.684 resep (dari scripts/build_web_data.py)
@@ -117,6 +118,7 @@ def main() -> None:
 <script type="application/json" id="dc-tpl">{tree_json}</script>
 <script src="{PREACT}"></script>
 <script src="runtime.js"></script>
+<script src="assistant.js"></script>
 <script>
 {script.strip()}
 mountDC(Component, JSON.parse(document.getElementById('dc-tpl').textContent), document.getElementById('app'));
@@ -126,7 +128,8 @@ mountDC(Component, JSON.parse(document.getElementById('dc-tpl').textContent), do
 """
     DIST.mkdir(parents=True, exist_ok=True)
     (DIST / "index.html").write_text(page, encoding="utf-8")
-    shutil.copy(ROOT / "website" / "standalone" / "runtime.js", DIST / "runtime.js")
+    for name in ("runtime.js", "assistant.js"):
+        shutil.copy(ROOT / "website" / "standalone" / name, DIST / name)
     shutil.copytree(ROOT / "website" / "standalone" / "img", DIST / "img", dirs_exist_ok=True)
     shutil.copytree(ROOT / "website" / "ds", DIST / "ds", dirs_exist_ok=True)
     print(f"index.html {len(page) / 1e3:.0f} KB, template {len(tree_json) / 1e3:.0f} KB")
