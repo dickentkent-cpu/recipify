@@ -1,1 +1,1 @@
-"""Recipify — logika AI untuk rekomendasi resep (tanpa dependensi Streamlit)."""
+"""Recipify — logika AI untuk rekomendasi resep, pencarian nama, dan perkiraan gizi."""

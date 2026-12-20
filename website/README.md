@@ -29,7 +29,7 @@ python scripts/export_website.py    # tulis dist/: index.html, runtime.js, assis
 `export_website.py` mengubah template canvas jadi JSON yang dirender oleh
 `standalone/runtime.js` (memakai Preact dari CDN), dan menjalankan
 `build_web_data.py` untuk data. Data dihitung dengan `recommender.py`, `title_search.py`,
-dan `nutrition.py`, jadi skor, urutan, dan gizi di website sama dengan aplikasi Streamlit.
+dan `nutrition.py`, jadi skor, urutan, dan gizi di website sama dengan versi Python.
 Pakai `--no-data` kalau hanya desainnya yang berubah.
 
 Cek lokal: `python -m http.server 8600 --directory website/dist`, lalu buka http://localhost:8600.

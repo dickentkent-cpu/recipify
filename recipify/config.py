@@ -1,14 +1,8 @@
-"""Konfigurasi terpusat Recipify: path, konstanta tuning, dan pengaturan LLM."""
+"""Konfigurasi terpusat Recipify: path dan konstanta tuning."""
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
-
-try:
-    from dotenv import load_dotenv
-except ImportError:  # python-dotenv opsional saat development
-    load_dotenv = None
 
 # --- Path (relatif terhadap root project) ---
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
@@ -39,15 +33,3 @@ MIN_MAIN_INGREDIENTS: int = 3  # resep dengan < 3 bahan utama (di luar pantry) t
 TITLE_CHAR_WEIGHT: float = 0.7   # bobot Cosine TF-IDF karakter n-gram (tahan typo)
 TITLE_WORD_WEIGHT: float = 0.3   # bobot Word Coverage (kata query yang ada di judul, toleran typo)
 TITLE_MIN_SCORE: float = 0.35    # skor di bawah ini dianggap tidak mirip (tidak ditampilkan)
-
-# --- LLM ---
-if load_dotenv is not None:
-    load_dotenv(ROOT_DIR / ".env")
-
-LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
-GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
-OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "").strip()
-LLM_MODEL: str = os.getenv("LLM_MODEL", "").strip()
-DEFAULT_MODELS: dict[str, str] = {"gemini": "gemini-3.6-flash", "openai": "gpt-4o-mini"}
-LLM_TIMEOUT_SECONDS: int = 30
-CHAT_HISTORY_LIMIT: int = 10  # jumlah pesan terakhir yang dikirim ke LLM
