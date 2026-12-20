@@ -22,7 +22,7 @@ Mahasiswa / anak kos dan orang yang sering bingung mau masak apa dengan bahan se
 4. **Bahan yang kurang** — daftar bahan resep yang tidak dimiliki user, diurutkan berdasarkan kepentingan (bobot TF-IDF).
 5. **Saran substitusi** — rule-based (contoh: jeruk nipis → cuka, santan → susu).
 6. **Cook Mode** — tampilkan langkah satu per satu (Next/Prev).
-7. **AI Cooking Assistant (chat)** — LLM yang menjawab pertanyaan seputar resep yang sedang dimasak ("abis masukin garam terus gimana?").
+7. **AI Cooking Assistant (chat)** — asisten berbasis pengenalan maksud yang menjawab pertanyaan seputar resep yang sedang dimasak ("abis masukin garam terus gimana?").
 
 ## Komponen AI (yang dijelaskan ke dosen)
 - **NLP – Ingredient Normalization**: lowercase, hapus angka/satuan/isi kurung, kamus sinonim, fuzzy matching (RapidFuzz / Levenshtein).
@@ -34,8 +34,8 @@ Mahasiswa / anak kos dan orang yang sering bingung mau masak apa dengan bahan se
   - Resep dengan < 3 bahan utama (mis. "telur rebus") tidak direkomendasikan, karena coverage-nya otomatis tinggi.
   - Bahan dianggap dimiliki jika sama persis atau versi umumnya (input `cabai` mencakup `cabai rawit`).
   - **Pantry staples** dianggap selalu tersedia & tidak dihitung: garam, gula, air, minyak goreng, merica/lada, penyedap.
-- **LLM Grounding (simple RAG / context injection)**: system prompt berisi resep aktif, langkah saat ini, bahan user, + 10 pesan chat terakhir.
-- **Guardrails**: tolak pertanyaan di luar topik masak; utamakan keamanan pangan (kematangan daging/ayam, alergi).
+- **Intent Recognition (asisten)**: pertanyaan dibandingkan dengan contoh pertanyaan 21 maksud (**TF-IDF** + **Cosine Similarity**), lalu jawaban disusun dari resep aktif, gizi, dan aturan substitusi. Tanpa LLM atau API eksternal.
+- **Guardrails**: tolak pertanyaan yang tidak dikenali atau di luar topik masak; utamakan keamanan pangan (kematangan daging/ayam, alergi).
 
 ## Evaluasi
 - **Precision@K / Recall@K** dengan test case manual (contoh: `telur, nasi, kecap, bawang` → harus muncul *Nasi Goreng*).
@@ -58,29 +58,25 @@ Pengenalan bahan via foto (CNN/YOLO), personalisasi / collaborative filtering (d
 | Bahasa | Python 3.10+ |
 | Data | pandas |
 | ML / NLP | scikit-learn (`TfidfVectorizer`, `cosine_similarity`), RapidFuzz |
-| UI prototype | **Streamlit** (`st.chat_input`, `st.chat_message`, `st.session_state`) |
-| LLM | **Google Gemini** (free tier, default model `gemini-3.6-flash`) — alternatif: OpenAI atau Ollama (lokal). Harus bisa diganti lewat config. |
+| Website | JavaScript (Preact), statis, di-hosting di **Vercel** |
 | Penyimpanan | CSV (`data/processed/recipes_clean.csv`), model disimpan dengan `joblib` |
-| Config / secret | `.env` + `python-dotenv` (`LLM_PROVIDER`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `LLM_MODEL`) |
 
-`requirements.txt` minimal: `pandas`, `scikit-learn`, `rapidfuzz`, `streamlit`, `python-dotenv`, `joblib`, `google-genai` (+ `openai` jika dipakai).
+`requirements.txt` minimal: `pandas`, `scikit-learn`, `rapidfuzz`, `joblib`.
 
 ## Perintah Umum
 ```bash
 pip install -r requirements.txt
 python scripts/clean_data.py          # raw CSV -> data/processed/recipes_clean.csv
 python scripts/build_index.py         # fit TF-IDF -> models/tfidf_index.joblib
-streamlit run app.py                  # jalankan prototype
+python scripts/export_website.py      # bangun website/dist
+python -m http.server 8600 --directory website/dist   # buka website di komputer sendiri
 ```
 
 ## Konvensi Kode
 - Kode, nama fungsi, variabel: **bahasa Inggris**, `snake_case`; docstring & komentar boleh Bahasa Indonesia.
 - Type hints di semua fungsi publik.
-- Logika AI ada di package `recipify/` dan **tidak bergantung pada Streamlit** — `app.py` hanya UI yang memanggil fungsi package.
+- Logika AI versi Python ada di package `recipify/`; website memakai rumus yang sama dalam JavaScript.
 - Path file pakai `pathlib.Path` relatif terhadap root project; jangan hardcode path absolut.
-- API key **tidak pernah** di-commit; `.env` masuk `.gitignore`, sediakan `.env.example`.
-- Pemanggilan LLM dibungkus satu fungsi `call_llm(messages) -> str` agar provider mudah diganti; tangani error/timeout dengan pesan ramah ke user.
-- Cache berat di Streamlit: `@st.cache_resource` untuk model/index, `@st.cache_data` untuk DataFrame.
 
 ## Antarmuka Fungsi Utama (kontrak)
 ```python
@@ -97,11 +93,6 @@ class Recommender:
 
 # recipify/substitutions.py
 def suggest_substitutes(ingredient: str) -> list[str]: ...
-
-# recipify/assistant.py
-def build_system_prompt(recipe: dict, current_step: int, user_ingredients: list[str]) -> str: ...
-def ask_cooking_assistant(recipe, current_step, user_ingredients, chat_history, question) -> str: ...
-def call_llm(messages: list[dict]) -> str: ...
 ```
 
 ---
@@ -110,16 +101,15 @@ def call_llm(messages: list[dict]) -> str: ...
 
 ```
 recipify/                       (root repo)
-├── app.py                      # Streamlit UI: input bahan, hasil, Cook Mode, chat
-├── recipify/                   # package logika AI (tanpa dependensi Streamlit)
+├── website/                    # website: desain, mesin asisten, dan dist/ siap deploy
+├── recipify/                   # package logika AI: pengolah data & pengujian
 │   ├── __init__.py
-│   ├── config.py               # path, konstanta (ALPHA=0.6, BETA=0.4, TOP_K=10), load .env
+│   ├── config.py               # path, konstanta (ALPHA=0.6, BETA=0.4, TOP_K=10)
 │   ├── preprocessing.py        # normalisasi bahan & input user
 │   ├── dataset.py              # load & cleaning dataset (dipakai scripts/clean_data.py)
 │   ├── lexicon.py              # UNITS, STOPWORDS, SYNONYMS, PANTRY_STAPLES
 │   ├── recommender.py          # TF-IDF + cosine + coverage scoring
-│   ├── substitutions.py        # knowledge base substitusi (rule-based)
-│   └── assistant.py            # prompt builder + call_llm + guardrails
+│   └── substitutions.py        # knowledge base substitusi (rule-based)
 ├── scripts/
 │   ├── clean_data.py           # data/raw/*.csv -> data/processed/recipes_clean.csv
 │   ├── build_index.py          # fit TF-IDF, simpan ke models/
@@ -131,7 +121,6 @@ recipify/                       (root repo)
 ├── notebooks/                  # EDA & grafik untuk slide presentasi
 ├── docs/                       # bahan presentasi, hasil evaluasi
 ├── requirements.txt
-├── .env.example
 └── .gitignore                  # .env, models/, __pycache__/, data/processed/
 ```
 
